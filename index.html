@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>세기강업 AR 검수 v3</title>
+<title>세기강업 AR 검수 v3.1</title>
 <meta name="claude:search" content="테클라 IFC 파일을 불러와 어셈블리를 고르고, 휴대폰 카메라 화면 위에 철골 부재 3D 모델을 겹쳐 놓고 이동·높이·회전·기울기를 손으로 맞춘 뒤 고정해 실물과 비교하는 AR 검수 시험 화면. 투명도와 화각 조절, 미세조정 버튼이 있다.">
 <style>
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -27,7 +27,7 @@ input[type=range]{flex:1}
 </style></head><body>
 <div id="start"><h1>세기강업 AR 검수</h1>
 <p>테클라에서 내보낸 IFC(.ifc / .ifcZIP)를 고르세요.<br>회사 NAS·iCloud에 있는 파일도 파일 앱에서 고를 수 있습니다.</p>
-<label class="pick">IFC 불러오기<input id="ifc" type="file" accept=".ifc,.ifczip,.zip,.IFC,.ifcZIP"></label>
+<label class="pick">IFC 불러오기<input id="ifc" type="file"></label>
 <div id="prog"></div><div id="list"></div><div id="err"></div></div>
 <video id="cam" playsinline muted autoplay></video>
 <canvas id="gl"></canvas>
@@ -64,6 +64,7 @@ async function loadIFC(file){
  try{
  var buf=new Uint8Array(await file.arrayBuffer());
  if(buf[0]===0x50&&buf[1]===0x4b){var z=fflate.unzipSync(buf);var k=Object.keys(z).filter(function(n){return /\.ifc$/i.test(n)})[0];if(!k)throw new Error('압축 파일 안에 .ifc가 없습니다');buf=z[k];}
+ var head=new TextDecoder().decode(buf.slice(0,64));if(head.indexOf('ISO-10303-21')<0)throw new Error('IFC 파일이 아닙니다 ('+file.name+')');
  if(!api){prog('IFC 엔진 준비 중…');api=new WebIFC.IfcAPI();api.SetWasmPath('https://cdn.jsdelivr.net/npm/web-ifc@0.0.66/',true);await api.Init();}
  prog('모델 분석 중…');
  var m=api.OpenModel(buf);
