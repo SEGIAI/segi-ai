@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>세기강업 AR 검수 v3.1</title>
+<title>세기강업 AR 검수 v3.2</title>
 <meta name="claude:search" content="테클라 IFC 파일을 불러와 어셈블리를 고르고, 휴대폰 카메라 화면 위에 철골 부재 3D 모델을 겹쳐 놓고 이동·높이·회전·기울기를 손으로 맞춘 뒤 고정해 실물과 비교하는 AR 검수 시험 화면. 투명도와 화각 조절, 미세조정 버튼이 있다.">
 <style>
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -34,7 +34,7 @@ input[type=range]{flex:1}
 <div class="top">
  <button id="back">목록</button><span id="cur" style="font:600 15px inherit;padding:0 4px"></span>
  <button id="place">앞에 놓기</button>
- <button id="lock">고정</button><button id="fine">미세 1cm</button><button id="roll">눕힘 90°</button>
+ <button id="lock">고정</button><button id="fine">미세 1cm</button><button id="roll">눕힘 90°</button><button id="sens" class="lock">센서 켜기</button>
 </div>
 <div class="bot">
  <div id="st">앞에 놓기 → 이동·높이·회전·기울기로 맞추기 → 고정</div>
@@ -145,7 +145,12 @@ $('gl').addEventListener('pointermove',function(e){if(!last||locked||!M.visible)
  if(mode==='M')move(dx*k,-dy*k);if(mode==='H')M.position.y-=dy*k;if(mode==='R')yaw-=dx*ak;if(mode==='P')pit-=dy*ak;if(mode==='Q')rol+=dx*ak;rot();info();});
 ['pointerup','pointercancel'].forEach(function(ev){$('gl').addEventListener(ev,function(){last=null})});
 var ori=null,scr=0;
-function onOri(e){if(e.alpha==null)return;ori=e;}
+var oriN=0;function onOri(e){if(e.alpha==null)return;ori=e;oriN++;if(oriN===1)sensOK();}
+function sensOK(){var b=$('sens');b.textContent='센서 켜짐';b.className='';}
+function askSens(){var p=Promise.resolve('granted');if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)p=DeviceOrientationEvent.requestPermission();
+ p.then(function(r){addEventListener('deviceorientation',onOri);setTimeout(function(){if(oriN)return;$('st').textContent=(r!=='granted')?'동작 센서가 거부되었습니다. 설정 > 앱 > Safari > 고급 > 웹 사이트 데이터에서 segiai.github.io를 지운 뒤 다시 열어 허용하세요.':'센서 신호가 없습니다. 센서 켜기를 다시 누르세요.';},1500);})
+ .catch(function(e){$('st').textContent='센서 켜기 실패: '+e.message+' (센서 켜기 버튼을 직접 눌러 주세요)';});}
+$('sens').onclick=function(){askSens();};
 function onScr(){scr=(screen.orientation&&screen.orientation.angle)||window.orientation||0;}
 var zee=new THREE.Vector3(0,0,1),eul=new THREE.Euler(),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(-Math.sqrt(0.5),0,0,Math.sqrt(0.5));
 function applyOri(){if(!ori)return;var a=THREE.MathUtils.degToRad(ori.alpha),b=THREE.MathUtils.degToRad(ori.beta),g=THREE.MathUtils.degToRad(ori.gamma),o=THREE.MathUtils.degToRad(scr);
@@ -153,9 +158,8 @@ function applyOri(){if(!ori)return;var a=THREE.MathUtils.degToRad(ori.alpha),b=T
 function rs(){var w=innerWidth,h=innerHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();}
 addEventListener('resize',rs);rs();onScr();addEventListener('orientationchange',onScr);
 function startCam(){if(camOn)return;camOn=true;
- var p=Promise.resolve();
- if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)p=DeviceOrientationEvent.requestPermission().catch(function(){});
- p.then(function(){addEventListener('deviceorientation',onOri);
+ askSens();
+ Promise.resolve().then(function(){
   return navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});})
  .then(function(s){$('cam').srcObject=s;})
  .catch(function(e){camOn=false;$('st').textContent='카메라를 열 수 없습니다: '+e.message+' (사파리에서 https 주소로 열었는지 확인)';});}
