@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>세기강업 AR 검수 v3.2</title>
+<title>세기강업 AR 검수 v3.3</title>
 <meta name="claude:search" content="테클라 IFC 파일을 불러와 어셈블리를 고르고, 휴대폰 카메라 화면 위에 철골 부재 3D 모델을 겹쳐 놓고 이동·높이·회전·기울기를 손으로 맞춘 뒤 고정해 실물과 비교하는 AR 검수 시험 화면. 투명도와 화각 조절, 미세조정 버튼이 있다.">
 <style>
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -117,21 +117,25 @@ function layout(){var s=cur.box.getSize(new THREE.Vector3()),qb=new THREE.Quater
  var b=new THREE.Box3();inner.children.forEach(function(o){if(!o.isMesh)return;o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(inner.matrix));});
  var ct=b.getCenter(new THREE.Vector3());inner.position.set(-ct.x,-b.min.y,-ct.z);len=b.getSize(new THREE.Vector3()).x;}
 function fwd(){var v=new THREE.Vector3(0,0,-1).applyQuaternion(C.quaternion);v.y=0;if(v.lengthSq()<1e-6)v.set(0,0,-1);return v.normalize();}
-function place(){if(!cur)return;var f=fwd(),hf=2*Math.atan(Math.tan(C.fov*Math.PI/360)*C.aspect),d=Math.max(2.5,(len/2)/Math.tan(hf/2)*1.15);M.position.set(f.x*d,-phoneH,f.z*d);yaw=Math.atan2(-f.x,-f.z);pit=0;rol=0;rot();M.visible=true;info();}
+var rel={r:0,f:3,y:-1.3,a:0};
+function heading(){var f=fwd();return Math.atan2(-f.x,-f.z);}
+function applyRel(){var f=fwd(),rt=new THREE.Vector3(-f.z,0,f.x);M.position.set(0,0,0).addScaledVector(rt,rel.r).addScaledVector(f,rel.f);M.position.y=rel.y;yaw=heading()+rel.a;rot();}
+function toRel(){var f=fwd(),rt=new THREE.Vector3(-f.z,0,f.x);rel.r=M.position.dot(rt);rel.f=M.position.dot(f);rel.y=M.position.y;rel.a=yaw-heading();}
+function place(){if(!cur)return;var hf=2*Math.atan(Math.tan(C.fov*Math.PI/360)*C.aspect),d=Math.max(2.5,(len/2)/Math.tan(hf/2)*1.15);rel={r:0,f:d,y:-phoneH,a:0};pit=0;rol=0;applyRel();M.visible=true;info();}
 function info(){if(!M.visible)return;var d=Math.hypot(M.position.x,M.position.z);$('st').textContent=(locked?'고정됨 · ':'')+'거리 '+(d*1000).toFixed(0)+'mm · 높이 '+((M.position.y+phoneH)*1000).toFixed(0)+'mm · 회전 '+dg(yaw)+'° · 기울기 길이 '+dg(pit)+'°/폭 '+dg(rol)+'°';}
 function dg(a){return (a*180/Math.PI%360).toFixed(1)}
 function rot(){M.rotation.set(rol,yaw,pit);}
-function move(dx,dz){var f=fwd(),r=new THREE.Vector3(-f.z,0,f.x);M.position.addScaledVector(r,dx).addScaledVector(f,dz);}
+function move(dx,dz){rel.r+=dx;rel.f+=dz;}
 function setMode(m){mode=m;['M','H','R','P','Q'].forEach(function(k){$('m'+k).className=k===m?'on':''});}
 ['M','H','R','P','Q'].forEach(function(k){$('m'+k).onclick=function(){setMode(k)};});
 $('fine').onclick=function(){fine=!fine;this.textContent=fine?'미세 1cm':'보통 5cm';};
 $('roll').onclick=function(){if(locked||!cur)return;rollN=(rollN+1)%4;layout();};
 function nudge(k){if(locked||!M.visible)return;var s=fine?0.01:0.05,a=(fine?0.5:2)*Math.PI/180;
  if(mode==='M'){if(k==='L')move(-s,0);if(k==='R')move(s,0);if(k==='U')move(0,s);if(k==='D')move(0,-s);}
- if(mode==='H'){if(k==='U'||k==='R')M.position.y+=s;else M.position.y-=s;}
- var sg=(k==='U'||k==='R')?1:-1;if(mode==='R')yaw-=sg*a;if(mode==='P')pit+=sg*a;if(mode==='Q')rol+=sg*a;rot();info();}
+ if(mode==='H'){if(k==='U'||k==='R')rel.y+=s;else rel.y-=s;}
+ var sg=(k==='U'||k==='R')?1:-1;if(mode==='R')rel.a-=sg*a;if(mode==='P')pit+=sg*a;if(mode==='Q')rol+=sg*a;rot();info();}
 Array.prototype.forEach.call(document.querySelectorAll('[data-n]'),function(b){var t=null;b.addEventListener('pointerdown',function(e){e.preventDefault();nudge(b.dataset.n);t=setInterval(function(){nudge(b.dataset.n)},120);});['pointerup','pointerleave','pointercancel'].forEach(function(ev){b.addEventListener(ev,function(){clearInterval(t)})});});
-$('lock').onclick=function(){if(!M.visible)return;locked=!locked;this.textContent=locked?'고정 풀기':'고정';this.className=locked?'lock':'';info();};
+$('lock').onclick=function(){if(!M.visible)return;if(locked)toRel();locked=!locked;this.textContent=locked?'고정 풀기':'고정';this.className=locked?'lock':'';info();};
 $('place').onclick=function(){if(!locked)place();};
 $('back').onclick=function(){if(locked)return;$('start').style.display='flex';};
 $('ifc').onchange=function(){if(this.files[0])loadIFC(this.files[0]);this.value='';};
@@ -142,7 +146,7 @@ var last=null;
 $('gl').addEventListener('pointerdown',function(e){last=[e.clientX,e.clientY];});
 $('gl').addEventListener('pointermove',function(e){if(!last||locked||!M.visible)return;var dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];
  var d=Math.max(1,Math.hypot(M.position.x,M.position.z)),k=0.0015*d*(fine?0.4:1),ak=0.004*(fine?0.4:1);
- if(mode==='M')move(dx*k,-dy*k);if(mode==='H')M.position.y-=dy*k;if(mode==='R')yaw-=dx*ak;if(mode==='P')pit-=dy*ak;if(mode==='Q')rol+=dx*ak;rot();info();});
+ if(mode==='M')move(dx*k,-dy*k);if(mode==='H')rel.y-=dy*k;if(mode==='R')rel.a-=dx*ak;if(mode==='P')pit-=dy*ak;if(mode==='Q')rol+=dx*ak;rot();info();});
 ['pointerup','pointercancel'].forEach(function(ev){$('gl').addEventListener(ev,function(){last=null})});
 var ori=null,scr=0;
 var oriN=0;function onOri(e){if(e.alpha==null)return;ori=e;oriN++;if(oriN===1)sensOK();}
@@ -163,7 +167,7 @@ function startCam(){if(camOn)return;camOn=true;
   return navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});})
  .then(function(s){$('cam').srcObject=s;})
  .catch(function(e){camOn=false;$('st').textContent='카메라를 열 수 없습니다: '+e.message+' (사파리에서 https 주소로 열었는지 확인)';});}
-(function loop(){requestAnimationFrame(loop);applyOri();R.render(S,C);})();
+(function loop(){requestAnimationFrame(loop);applyOri();if(M.visible&&!locked){applyRel();}R.render(S,C);})();
 }
 
 </script></body></html>
