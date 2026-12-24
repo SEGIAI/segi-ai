@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><title>앵커검수 시험판</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#111;color:#fff;font:16px/1.45 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+video,#cv{position:fixed;inset:0;width:100%;height:100%}video{object-fit:cover}
+.box{background:rgba(0,0,0,.66);border-radius:14px;padding:10px 12px}
+#top{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);text-align:center}
+#top.on{background:rgba(24,120,58,.88)}#st{font-weight:700;font-size:17px}#warn{color:#ffd84d;font-size:14px}#warn:empty{display:none}
+#bot{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:grid;gap:8px}
+#info{text-align:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}#sub{text-align:center;font-size:14px;color:#ddd;font-variant-numeric:tabular-nums}
+button,select{font:600 16px/1.2 inherit;font-family:inherit;min-height:44px;border:0;border-radius:10px;background:rgba(255,255,255,.2);color:#fff;padding:0 10px}
+select option{color:#000}.row{display:flex;gap:6px;margin-top:8px}.row>*{flex:1;min-width:0}
+#main{min-height:64px;font-size:23px;font-weight:800;border-radius:16px;background:#1f9d4d}#main.un{background:#d97706}#main.end{background:#1769d1}#main:disabled{background:#555;color:#bbb}
+#go{position:fixed;inset:0;background:#15181b;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:14px;overflow:auto}
+#go h1{font-size:24px;margin:0}#go ol{margin:0;padding-left:22px}#go li{margin:4px 0}#go label{display:flex;justify-content:space-between;align-items:center;gap:12px}#go select{flex:0 0 58%;background:#333a40}
+#start{min-height:60px;font-size:21px;background:#1f9d4d;margin-top:auto;flex:none}#err{color:#ffb4a8;white-space:pre-line}
+[hidden]{display:none!important}
+</style></head><body>
+<video id="v" playsinline muted autoplay></video><canvas id="cv"></canvas>
+<div id="top" class="box"><div id="st">준비 중</div><div id="warn"></div></div>
+<div id="bot">
+ <div class="box"><div id="info">&nbsp;</div><div id="sub"></div>
+   <div class="row" id="loc" hidden><button id="un">풀기</button></div></div>
+ <button id="main" disabled>고정하기</button>
+</div>
+<div id="go"><h1>앵커검수 시험판</h1>
+ <ol><li>바닥을 비추면 <b>시작점</b> 기둥이 따라옵니다.</li><li>바닥의 시작점에 십자를 맞추고 <b>시작점 고정하기</b></li><li>바닥을 비춘 채 대각 끝까지 걸어갑니다.</li><li>대각 끝점에 십자를 맞추고 <b>대각 끝점 맞추기</b></li></ol>
+ <div style="font-size:15px;color:#cdd5db">수평은 폰이 알아서 맞춥니다. 모든 앵커는 시작점과 같은 높이에 놓입니다.<br><br>시험용 크기: 가로 2,800 · 세로 2,650 · 대각 3,855 mm</div>
+ <div id="err"></div><button id="start">시작</button></div>
+<script>
+// 바닥 추적: 바닥 무늬(특징점)를 따라가며 폰이 움직인 거리를 계산한다. 단위 m, x·y=바닥, z=위
+var Core=(function(){
+function rot(a,b,g){var r=Math.PI/180,ca=Math.cos(a*r),sa=Math.sin(a*r),cb=Math.cos(b*r),sb=Math.sin(b*r),cg=Math.cos(g*r),sg=Math.sin(g*r);
+ return [ca*cg-sa*sb*sg,-sa*cb,ca*sg+sa*sb*cg, sa*cg+ca*sb*sg,ca*cb,sa*sg-ca*sb*cg, -cb*sg,sb,cb*cg]}
+function mul(R,x,y,z){return [R[0]*x+R[1]*y+R[2]*z,R[3]*x+R[4]*y+R[5]*z,R[6]*x+R[7]*y+R[8]*z]}
+function tmul(R,x,y,z){return [R[0]*x+R[3]*y+R[6]*z,R[1]*x+R[4]*y+R[7]*z,R[2]*x+R[5]*y+R[8]*z]}
+// 화면 점(u,v)이 가리키는 바닥 위치 - 폰 바로 아래 기준
+function ground(c,R,u,v){var r=mul(R,(u-c.w/2)/c.f,-(v-c.h/2)/c.f,-1),n=Math.hypot(r[0],r[1],r[2]);if(-r[2]/n<.3)return null;var k=c.H/-r[2];return [r[0]*k,r[1]*k,k]}
+function project(c,R,p,X,Y,Z){var d=tmul(R,X-p[0],Y-p[1],(Z||0)-c.H),z=-d[2];return z<.08?null:[c.w/2+c.f*d[0]/z,c.h/2-c.f*d[1]/z,z]}
+function half(s,w,h){var W=w>>1,H=h>>1,o=new Float32Array(W*H);for(var y=0;y<H;y++)for(var x=0;x<W;x++){var i=2*y*w+2*x;o[y*W+x]=(s[i]+s[i+1]+s[i+w]+s[i+w+1])*.25}return {d:o,w:W,h:H}}
+function pyr(g,w,h){var a={d:g,w:w,h:h},b=half(a.d,w,h),c=half(b.d,b.w,b.h);return [a,b,c]}
+function samp(I,x,y){var x0=x|0,y0=y|0,a=x-x0,b=y-y0,i=y0*I.w+x0,d=I.d;return (d[i]*(1-a)+d[i+1]*a)*(1-b)+(d[i+I.w]*(1-a)+d[i+I.w+1]*a)*b}
+var r=6,N=(2*r+1)*(2*r+1),T=new Float32Array(N),GX=new Float32Array(N),GY=new Float32Array(N);
+function klt(A,B,x,y,gx,gy){var dx=gx/4,dy=gy/4,res=0;
+ for(var l=2;l>=0;l--){var s=1/(1<<l),I=A[l],J=B[l],px=x*s,py=y*s;if(l<2){dx*=2;dy*=2}
+  if(px<r+2||py<r+2||px>I.w-r-3||py>I.h-r-3){if(l)continue;return null}
+  var a=0,b=0,c=0,k=0,i,j;for(j=-r;j<=r;j++)for(i=-r;i<=r;i++,k++){T[k]=samp(I,px+i,py+j);var ix=(samp(I,px+i+1,py+j)-samp(I,px+i-1,py+j))/2,iy=(samp(I,px+i,py+j+1)-samp(I,px+i,py+j-1))/2;GX[k]=ix;GY[k]=iy;a+=ix*ix;b+=ix*iy;c+=iy*iy}
+  var D=a*c-b*b;if(D<1e-3)return null;
+  for(var it=0;it<12;it++){var qx=px+dx,qy=py+dy;if(!(qx>r+1&&qy>r+1&&qx<J.w-r-2&&qy<J.h-r-2)){if(l)break;return null}
+   var e=0,f=0,m=0;k=0;for(j=-r;j<=r;j++)for(i=-r;i<=r;i++,k++)m+=samp(J,qx+i,qy+j)-T[k];m/=N;res=0;k=0;
+   for(j=-r;j<=r;j++)for(i=-r;i<=r;i++,k++){var t=samp(J,qx+i,qy+j)-T[k]-m;e+=t*GX[k];f+=t*GY[k];res+=Math.abs(t)}
+   var ux=-(c*e-b*f)/D,uy=-(a*f-b*e)/D;dx+=ux;dy+=uy;if(ux*ux+uy*uy<4e-4)break}
+ }
+ return res/N>14?null:[x+dx,y+dy]}
+function median(a){a=a.slice().sort(function(p,q){return p-q});var n=a.length;return n%2?a[n>>1]:(a[n/2-1]+a[n/2])/2}
+function Tracker(){this.reset()}
+Tracker.prototype.reset=function(){this.p=[0,0];this.pts=[];this.prev=null;this.R=null;this.n=0;this.lost=0;this.good=false};
+Tracker.prototype.step=function(c,R,g){
+ var P=pyr(g,c.w,c.h),self=this,p=this.p,v=this.vel||[0,0];
+ if(this.prev){var keep=[];this.pts.forEach(function(q){var e=project(c,R,[p[0]+v[0],p[1]+v[1]],q.X,q.Y),o=project(c,self.R,p,q.X,q.Y);if(!e||!o)return;
+   var m=klt(self.prev,P,q.u,q.v,e[0]-o[0],e[1]-o[1]);if(!m||m[0]<8||m[1]<8||m[0]>c.w-9||m[1]>c.h-9)return;var gr=ground(c,R,m[0],m[1]);if(!gr)return;
+   q.pu=q.u;q.pv=q.v;q.u=m[0];q.v=m[1];q.dx=q.X-gr[0];q.dy=q.Y-gr[1];q.k=gr[2];q.age++;keep.push(q)});
+  var np=null;if(keep.length>=6){var mx=median(keep.map(function(q){return q.dx})),my=median(keep.map(function(q){return q.dy})),dev=keep.map(function(q){return Math.hypot(q.dx-mx,q.dy-my)}),lim=Math.max(.012,3*median(dev));
+   var sx=0,sy=0,sw=0,ok=[];keep.forEach(function(q,i){if(dev[i]>lim){q.bad=(q.bad||0)+1;if(q.bad<4)ok.push(q);return}q.bad=0;var w=1/(q.k*q.k);sx+=q.dx*w;sy+=q.dy*w;sw+=w;ok.push(q)});
+   keep=ok;np=[sx/sw,sy/sw];if(Math.hypot(np[0]-p[0],np[1]-p[1])>.25)np=null}
+  if(np){this.vel=[np[0]-p[0],np[1]-p[1]];this.p=p=np;this.lost=0;this.good=true}else{this.vel=[0,0];this.lost++;this.good=false;keep=[]}
+  this.pts=keep}
+ if(this.pts.length<45)this.add(c,R,P[0]);
+ this.prev=P;this.R=R;this.n=this.pts.length};
+Tracker.prototype.add=function(c,R,I){var cs=16,cw=Math.floor((c.w-24)/cs),ch=Math.floor((c.h-24)/cs),occ={},self=this;
+ this.pts.forEach(function(q){occ[Math.floor((q.u-12)/cs)+','+Math.floor((q.v-12)/cs)]=1});var cand=[];
+ for(var j=0;j<ch;j++)for(var i=0;i<cw;i++){if(occ[i+','+j])continue;var best=0,bx=0,by=0;
+  for(var y=12+j*cs+1;y<12+j*cs+cs;y+=3)for(var x=12+i*cs+1;x<12+i*cs+cs;x+=3){var a=0,b=0,d=0;for(var n=-3;n<=3;n+=1)for(var m=-3;m<=3;m+=1){var o=(y+n)*I.w+x+m,gx=I.d[o+1]-I.d[o-1],gy=I.d[o+I.w]-I.d[o-I.w];a+=gx*gx;b+=gx*gy;d+=gy*gy}
+   var e=(a+d)/2-Math.sqrt((a-d)*(a-d)/4+b*b);if(e>best){best=e;bx=x;by=y}}
+  if(best>250)cand.push([best,bx,by])}
+ cand.sort(function(a,b){return b[0]-a[0]});cand.slice(0,70-this.pts.length).forEach(function(q){var g=ground(c,R,q[1],q[2]);if(g)self.pts.push({u:q[1],v:q[2],X:self.p[0]+g[0],Y:self.p[1]+g[1],k:g[2],age:0})})};
+// 카메라 화면과 방향 센서의 시간 어긋남 찾기: 폰이 도는 동안 화면이 흐른 양과 센서 값이 가장 잘 맞는 시간을 고른다
+function Lag(){this.e=[];for(var i=0;i<=10;i++)this.e.push(0);this.rot=0;this.ms=45}
+Lag.prototype.add=function(c,pts,at,t0,t1){if(pts.length<8)return;var R0=at(t0-this.ms),R1=at(t1-this.ms);if(!R0||!R1)return;var self=this,use=pts.filter(function(q){return q.pu!==undefined}).slice(0,20);if(use.length<6)return;
+ var mu=median(use.map(function(q){return q.u-q.pu})),mv=median(use.map(function(q){return q.v-q.pv}));
+ function flow(a,b){var d=mul(a,0,0,-1),e=tmul(b,d[0],d[1],d[2]);return [-c.f*e[0]/e[2],c.f*e[1]/e[2]]}
+ var w=flow(R0,R1),en=w[0]*w[0]+w[1]*w[1];this.rot=this.rot*.998+en;
+ for(var i=0;i<=10;i++){var A=at(t0-i*15),B=at(t1-i*15);if(!A||!B)return;var f=flow(A,B);self.e[i]=self.e[i]*.998+(f[0]-mu)*(f[0]-mu)+(f[1]-mv)*(f[1]-mv)}
+ if(this.rot>150){var b=0;for(i=1;i<=10;i++)if(this.e[i]<this.e[b])b=i;var o=0;if(b>0&&b<10){var l=this.e[b-1],m=this.e[b],r=this.e[b+1];o=(l-r)/(2*(l-2*m+r)||1)}this.ms+=((b+o)*15-this.ms)*.1}};
+return {Lag:Lag,rot:rot,mul:mul,ground:ground,project:project,Tracker:Tracker}})();
+if(typeof module!=='undefined')module.exports=Core;
+
+</script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},v=$('v'),cv=$('cv'),g=cv.getContext('2d'),W=180,H=320,FOV=69;
+var sm=document.createElement('canvas'),sx,cam={w:W,h:H,f:0,H:1.4},tr=new Core.Tracker(),lag=new Core.Lag(),ori=[],mode='follow',pose=null,turn=0,running=false,last=0,Rn=null;
+var site={"cols": [{"n": "시작점", "x": 0.0, "y": 0.0, "b": [[-0.0875, 0.0625], [0.0875, 0.0625], [-0.0875, -0.0625], [0.0875, -0.0625]]}, {"n": "옆 기둥", "x": 2.8, "y": 0.0, "b": [[-0.0875, 0.0625], [0.0875, 0.0625], [-0.0875, -0.0625], [0.0875, -0.0625]]}, {"n": "대각 끝점", "x": 2.8, "y": 2.65, "b": [[-0.0875, 0.0625], [0.0875, 0.0625], [-0.0875, -0.0625], [0.0875, -0.0625]]}, {"n": "반대쪽 기둥", "x": 0.0, "y": 2.65, "b": [[-0.0875, 0.0625], [0.0875, 0.0625], [-0.0875, -0.0625], [0.0875, -0.0625]]}], "s": 0.175, "r": 0.01},E=site.cols[2],DG=Math.hypot(E.x,E.y),DA=Math.atan2(E.y,E.x);
+function at(t){var n=ori.length;if(!n)return null;if(t>=ori[n-1].t)return ori[n-1].R;for(var i=n-1;i>0;i--)if(ori[i-1].t<=t){var a=ori[i-1],b=ori[i],k=(t-a.t)/((b.t-a.t)||1),R=[];for(var j=0;j<9;j++)R.push(a.R[j]*(1-k)+b.R[j]*k);return R}return ori[0].R}
+function onOri(e){if(e.alpha===null||e.beta===null)return;ori.push({t:performance.now(),R:Core.rot(e.alpha,e.beta,e.gamma)});if(ori.length>60)ori.shift()}
+// 바닥 좌표 <-> 도면
+function W2(x,y){var c=Math.cos(pose.a),s=Math.sin(pose.a);return [pose.x+c*x-s*y,pose.y+s*x+c*y]}
+function P2(X,Y){var c=Math.cos(pose.a),s=Math.sin(pose.a),x=X-pose.x,y=Y-pose.y;return [c*x+s*y,-s*x+c*y]}
+function aim(){var q=Core.ground(cam,Rn,W/2,H/2);return q&&q[2]<9?[tr.p[0]+q[0],tr.p[1]+q[1]]:null}
+function heading(){var f=Core.mul(Rn,0,0,-1),u=Core.mul(Rn,0,1,0);return Math.atan2(f[1]+u[1],f[0]+u[0])-Math.PI/2}
+function frame(){
+ if(!running)return;next();if(v.readyState<2||!v.videoWidth)return;
+ var now=performance.now();if(now-last<22)return;var t0=last;last=now;
+ var R=at(now-lag.ms);if(!R){$('st').textContent='방향 센서를 기다리는 중';return}Rn=R;
+ var land=v.videoWidth>v.videoHeight;if(land||innerWidth>innerHeight){$('st').textContent='폰을 세로로 세워 주세요';$('main').disabled=mode!=='done';g.clearRect(0,0,cv.width,cv.height);return}
+ sx.drawImage(v,0,0,W,H);var d=sx.getImageData(0,0,W,H).data,y=new Float32Array(W*H);for(var i=0,j=0;i<y.length;i++,j+=4)y[i]=d[j]*.3+d[j+1]*.59+d[j+2]*.11;
+ if(now-t0>400&&t0&&mode!=='follow')gap=true;
+ var b=tr.p.slice();tr.step(cam,R,y);if(t0&&now-t0<120)lag.add(cam,tr.pts,at,t0,now);
+ draw(b)}
+var gap=false,badSince=0;
+function draw(){
+ var a=aim(),dpr=Math.min(3,devicePixelRatio||1),w=innerWidth,h=innerHeight;if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+ g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);
+ var k=Math.max(w/W,h/H),ox=(w-W*k)/2,oy=(h-H*k)/2;
+ if(mode==='follow'&&a){pose={x:a[0],y:a[1],a:heading()+turn}}
+ var show=pose&&(mode!=='follow'||a);
+ function S(x,y,z){var q=W2(x,y),p=Core.project(cam,Rn,tr.p,q[0],q[1],z||0);return p&&[ox+p[0]*k,oy+p[1]*k]}
+ function path(pts,col,lw,close){g.beginPath();var st=false;pts.forEach(function(p){if(!p){st=false;return}if(st)g.lineTo(p[0],p[1]);else g.moveTo(p[0],p[1]);st=true});if(close&&pts.every(Boolean))g.closePath();g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=lw+2.5;g.stroke();g.strokeStyle=col;g.lineWidth=lw;g.stroke()}
+ if(show){var s=site.s;function edge(a,b,col){var o=[];for(var i=0;i<=20;i++)o.push(S(a.x+(b.x-a.x)*i/20,a.y+(b.y-a.y)*i/20));path(o,col,2)}var K=site.cols;for(var i=0;i<4;i++)edge(K[i],K[(i+1)%4],'rgba(255,255,255,.75)');if(mode!=='done')edge(K[0],E,'#4aa3ff');
+  site.cols.forEach(function(c,i){var col=i===0?'#35d36b':i===2?'#4aa3ff':'#ffd21f';path([S(c.x-s,c.y-s),S(c.x+s,c.y-s),S(c.x+s,c.y+s),S(c.x-s,c.y+s)],col,4,true);path([S(c.x-.05,c.y),S(c.x+.05,c.y)],col,2);path([S(c.x,c.y-.05),S(c.x,c.y+.05)],col,2);
+   c.b.forEach(function(b){var o=[];for(var j=0;j<20;j++){var q=j/20*6.2832;o.push(S(c.x+b[0]+(site.r+.007)*Math.cos(q),c.y+b[1]+(site.r+.007)*Math.sin(q)))}path(o,'#ff3b30',3,true)});
+   path([S(c.x+s+.1,c.y+s+.1),S(c.x+s+.1,c.y+s+.1,1.2)],col,3);var t=S(c.x-s,c.y-s-.08);if(t)text(c.n,t,17,'#fff')})}
+ g.strokeStyle='#000';g.lineWidth=4;cross(w/2,h/2);g.strokeStyle='#fff';g.lineWidth=1.6;cross(w/2,h/2);
+ // 상태 글
+ var few=tr.n<12||!tr.good,msg='';if(few){if(!badSince)badSince=performance.now();if(performance.now()-badSince>400)msg='바닥 무늬를 못 읽습니다. 더 밝거나 무늬 있는 바닥을 비춰 주세요';if(mode!=='follow'&&tr.lost>5)gap=true}else badSince=0;
+ if(!a)msg='폰을 조금 더 아래로 숙여 바닥을 비춰 주세요';
+ if(gap&&mode!=='follow')msg='중간에 위치를 놓쳤습니다. 풀고 시작점부터 다시 맞추세요';
+ $('warn').textContent=msg;$('st').textContent=mode==='follow'?'1. 시작점에 십자를 맞추세요':mode==='locked'?'2. 대각 끝점으로 걸어가 십자를 맞추세요':'맞춤 완료 · 다른 앵커를 확인하세요';$('top').className='box'+(mode==='done'?' on':'');
+ $('main').disabled=mode!=='done'&&!a;if(mode==='locked'&&a){var m=P2(a[0],a[1]);if(Math.hypot(m[0],m[1])<1.5)$('main').disabled=true}
+ if(mode==='done'&&a){var p=P2(a[0],a[1]),c=site.cols.slice().sort(function(q,z){return Math.hypot(p[0]-q.x,p[1]-q.y)-Math.hypot(p[0]-z.x,p[1]-z.y)})[0],ex=(p[0]-c.x)*1000,ey=(p[1]-c.y)*1000;
+  $('info').textContent=Math.hypot(ex,ey)<700?c.n+' 중심에서 X '+sg(ex)+' · Y '+sg(ey)+' mm':'가까운 앵커: '+c.n;$('sub').textContent='십자가 가리키는 곳'}
+ else if(mode==='locked'){$('info').textContent='대각 거리 '+Math.round(DG*1000).toLocaleString()+' mm';$('sub').textContent='끝점을 맞추기 전에는 위치가 조금 어긋나 보일 수 있습니다'}
+ else{$('info').textContent='첫 기둥이 따라옵니다';$('sub').textContent='시작점이 높이 기준(0)이 됩니다'}
+ function cross(x,y){g.beginPath();g.moveTo(x-22,y);g.lineTo(x+22,y);g.moveTo(x,y-22);g.lineTo(x,y+22);g.stroke()}
+ function text(s,p,z,c){g.font='700 '+z+'px -apple-system,"Noto Sans KR",sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.75)';g.strokeText(s,p[0],p[1]);g.fillStyle=c;g.fillText(s,p[0],p[1])}}
+function sg(x){x=Math.round(x);return (x>0?'+':'')+x}
+function next(){if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(frame);else requestAnimationFrame(frame)}
+function ui(){$('main').textContent=mode==='follow'?'시작점 고정하기':mode==='locked'?'대각 끝점 맞추기':'풀기';$('main').className=mode==='done'?'un':mode==='locked'?'end':'';$('loc').hidden=mode!=='locked'}
+function free(){mode='follow';gap=false;ui()}
+// 두 점 맞추기: 도면의 대각 거리는 정해져 있으므로 방향과 폰 높이(배율)를 함께 구한다. 도면 치수는 바꾸지 않는다
+function fit(a){var dx=a[0]-pose.x,dy=a[1]-pose.y,k=DG/Math.hypot(dx,dy);if(!(k>.55&&k<1.8)){alert('두 점 사이 거리가 도면과 많이 다릅니다. 대각 끝점이 맞는지 확인하세요.');return false}
+ pose.a=Math.atan2(dy,dx)-DA;cam.H*=k;tr.p=[tr.p[0]*k,tr.p[1]*k];tr.pts.forEach(function(q){q.X*=k;q.Y*=k});tr.vel=[0,0];pose.x*=k;pose.y*=k;return true}
+$('main').onclick=function(){if(mode==='done'){free();return}var a=aim();if(!a||!pose)return;if(mode==='follow'){gap=false;mode='locked'}else{if(gap){alert('중간에 위치를 놓쳤습니다. 풀기를 누르고 시작점부터 다시 맞춰 주세요.');return}if(!fit(a))return;mode='done'}ui()};
+$('un').onclick=free;
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&running){if(mode!=='follow')gap=true;v.play().catch(function(){});next()}});
+// 같은 주소에 있는 제작검수 프로그램의 '인터넷 없이 열기' 저장본이 이 화면으로 바뀌지 않게 되돌려 둔다
+function keep(){if(!window.caches)return;caches.keys().then(function(ks){ks.filter(function(n){return n.indexOf('segi-ar-')===0}).forEach(function(n){fetch('./',{cache:'no-store'}).then(function(r){if(r.ok)return caches.open(n).then(function(c){return c.put('./',r)})}).catch(function(){})})}).catch(function(){})}
+if(location.protocol==='https:'||location.hostname==='localhost'){setTimeout(keep,1500);setTimeout(keep,6000)}
+$('start').onclick=async function(){
+ var err=$('err');err.textContent='';
+ try{
+  if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission){var r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')throw new Error('동작 센서가 허용되지 않았습니다. 사파리를 완전히 닫았다가 다시 열고 허용을 눌러 주세요.')}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('카메라를 쓸 수 없습니다. 사파리에서 https 주소로 열어 주세요.');
+  var C={width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},st=await navigator.mediaDevices.getUserMedia({audio:false,video:Object.assign({facingMode:{ideal:'environment'}},C)});
+  // 렌즈가 저절로 바뀌는 묶음 카메라 대신 기본 후면 카메라를 고른다
+  var L=await navigator.mediaDevices.enumerateDevices(),b=L.filter(function(d){return d.kind==='videoinput'&&/^(back camera|후면 카메라)$/i.test(d.label.trim())})[0],cur=st.getVideoTracks()[0];
+  if(b&&cur.getSettings().deviceId!==b.deviceId){cur.stop();st=await navigator.mediaDevices.getUserMedia({audio:false,video:Object.assign({deviceId:{exact:b.deviceId}},C)})}
+  v.srcObject=st;await v.play();
+ }catch(e){err.textContent=e.name==='NotAllowedError'?'카메라가 허용되지 않았습니다. 주소창 왼쪽 메뉴의 웹사이트 설정에서 카메라를 허용해 주세요.':(e.message||String(e));return}
+ removeEventListener('deviceorientation',onOri);addEventListener('deviceorientation',onOri);
+ sm.width=W;sm.height=H;sx=sm.getContext('2d',{willReadFrequently:true});cam.f=H/2/Math.tan(FOV/2*Math.PI/180);
+ cam.H=1.4;
+ tr.reset();lag=new Core.Lag();ori=[];mode='follow';turn=Math.PI/2-DA;pose=null;gap=false;last=0;running=true;$('go').hidden=true;ui();next();
+ try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){})}catch(e){}
+};
+
+})();
+</script></body></html>
