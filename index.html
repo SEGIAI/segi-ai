@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>세기강업 AR 검수 v5.4</title>
+<title>세기강업 AR 검수 v5.5</title>
 <style>
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 #cam,#gl{position:fixed;inset:0;width:100%;height:100%}
@@ -75,8 +75,9 @@ body:not(.adj) #ctl>#st~*{display:none}
 #toast{pointer-events:none}#gl{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #sh3{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none}#cam,#bg,#gl{will-change:transform}#zP{font-weight:700}
 body.ins #zm{display:grid;grid-template-columns:52px 52px;gap:6px}body.ins #zW{display:none}
+button.sok{background:#1f7a3e!important;border-color:#2fa85a!important}
 </style></head><body>
-<div id="start"><h1>세기강업 AR 검수 <small style="font-size:14px;color:#9cf">v5.4</small></h1>
+<div id="start"><h1>세기강업 AR 검수 <small style="font-size:14px;color:#9cf">v5.5</small></h1>
 <p>테클라에서 내보낸 IFC(.ifc / .ifcZIP)를 고르세요.<br>회사 NAS·iCloud에 있는 파일도 파일 앱에서 고를 수 있습니다.</p>
 <label class="pick">IFC 불러오기<input id="ifc" type="file"></label>
 <div class="row" style="width:100%;max-width:520px;margin:0"><label class="pick2">백업 복원<input id="bkIn" type="file"></label><button id="cfgB2" style="min-height:44px">⚙ 설정</button></div><button id="bCont" class="ok" style="display:none">검수 화면으로 돌아가기</button><div id="prog"></div>
@@ -117,7 +118,7 @@ body.ins #zm{display:grid;grid-template-columns:52px 52px;gap:6px}body.ins #zW{d
 <div class="top">
  <button id="back">목록</button><span id="cur" style="font:600 15px inherit;padding:0 4px"></span>
  <button id="place">앞에 놓기</button>
- <button id="lock">고정</button><button id="fine">미세 1cm</button><button id="roll">눕힘 90°</button><button id="sens" class="lock">센서 켜기</button><button id="insB">검수</button><button id="fndB">찾기</button><button id="cfgB">⚙ 설정</button><span style="font-size:12px;color:#9cf;padding:0 4px">v5.4</span>
+ <button id="lock">고정</button><button id="fine">미세 1cm</button><button id="roll">눕힘 90°</button><button id="sens" class="lock">센서 켜기</button><button id="insB">검수</button><button id="fndB">찾기</button><button id="cfgB">⚙ 설정</button><span style="font-size:12px;color:#9cf;padding:0 4px">v5.5</span>
 </div>
 <div class="bot">
 <div id="ins" style="display:none">
@@ -646,7 +647,7 @@ function wideSolve(F,r,a){var m=TK.mod;put(TK.cp,camM(F.q));put(TK.pp,M.matrixWo
 function beginTrack(F){put(TK.cp,camM(F.q));TK.mod._segi_tracker_start(TK.tr,TK.gp,F.w,F.h,F.w,F.f,TK.cp,TK.pp);setM(got(TK.pp));C.quaternion.copy(F.q);TK.run=true;document.body.classList.add('tk');TK.miss=0;TK.last=0;showBg();$('bg').style.display='block';next();}
 function showBg(){var b=$('bg');if(b.width!==bgN.width||b.height!==bgN.height){b.width=bgN.width;b.height=bgN.height;}b.getContext('2d').drawImage(bgN,0,0);}
 function tkSay(t,c){$('tkT').textContent=t;$('tkB').className=c||'';}
-function startSeek(){if(!cur)return;if(!TK.mod){toast('잠시 뒤 다시 눌러 주세요');return;}if(!oriN&&!window.__noOri){toast('센서가 꺼져 있습니다. [센서 켜기]를 먼저 누르세요');return;}if(TK.run)stopTrack();if(locked){toRel();locked=false;}tkModel();TK.seek=true;TK.tries=0;$('algn').textContent='맞추기 멈춤';$('algn').className='lock';tkSay('모델 윤곽이 실물에 겹치게 들고 잠깐 멈추세요','');setTimeout(seekOnce,350);}
+function startSeek(){if(!cur)return;if(!TK.mod){toast('잠시 뒤 다시 눌러 주세요');return;}if(!sensOn&&!window.__noOri){toast('센서가 꺼져 있습니다. 위쪽 빨간 센서 단추를 먼저 누르세요');return;}if(TK.run)stopTrack();if(locked){toRel();locked=false;}tkModel();TK.seek=true;TK.tries=0;$('algn').textContent='맞추기 멈춤';$('algn').className='lock';tkSay('모델 윤곽이 실물에 겹치게 들고 잠깐 멈추세요','');setTimeout(seekOnce,350);}
 function stopSeek(m){TK.seek=false;$('algn').textContent='윤곽 맞추기';$('algn').className='go';if(m)tkSay(m,'bad');}
 var RG=[[0.2,6],[0.1,3],[0.32,9],[0.15,5]];
 function seekOnce(){if(!TK.seek)return;if(fing){setTimeout(seekOnce,150);return;}var F=grab();if(!F){setTimeout(seekOnce,300);return;}C.quaternion.copy(F.q);if(!locked)applyRel();M.updateMatrixWorld(true);var z=RG[TK.tries%4];if(wide)F.f*=[1,1,1.04,0.96,1,1.08,0.92][TK.tries%7];var r=wideSolve(F,z[0],z[1]);TK.tries++;TK.info=r;
@@ -766,6 +767,12 @@ function show3(){var p=sel.userData.p,d=d3(),g=d.g,f=frame(p),c=p.box.getCenter(
  $('toast').style.display='none';var hc={};holes(p).forEach(function(h){var k='Ø'+mmt(h.dia||0)+(h.name?' ('+h.name+')':'');hc[k]=(hc[k]||0)+1;});var hs=Object.keys(hc).map(function(k){return k+' × '+hc[k]+'개'});var z=function(d){var r=rng(p,d);return mmt(r[1]-r[0]);};$('shN').textContent=(p.name||'')+' · '+(p.pr||'')+' · '+(isPlate(p)?z(f.u)+' × '+z(f.v)+' × 두께 '+z(f.n):'길이 '+z(f.u))+' mm\n'+(hs.length?'구멍 '+hs.join(', '):'볼트 구멍 없음')+'\n한 손가락: 돌리기 / 두 손가락: 확대·옮기기 / 두 번 누르기: 처음 모습';fit3();}
 $('insB').addEventListener('click',function(){if(insOn&&pick)setPick(false);});
 
+// ===== 센서 상태: 켜져 있으면 초록, 꺼지거나 끊기면 빨강 =====
+var sensOn=false,oriT=0;
+function sensShow(on){var was=sensOn;sensOn=on;var b=$('sens');b.textContent=on?'센서 켜짐':oriN?'센서 끊김':'센서 켜기';b.className=on?'sok':'lock';if(was&&!on)toast('센서가 끊겼습니다. 빨간 [센서 끊김]을 눌러 다시 켜 주세요',4000);}
+setInterval(function(){if(!document.hidden&&sensOn&&performance.now()-oriT>2500)sensShow(false);},700);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)oriT=performance.now();});
+
 // ===== 제작장 상태: 현장에서 붙이는 접합철판·볼트를 빼고, 볼트 구멍 자리만 표시 =====
 var fldS=false;
 function isSpl(p){return !p.bolt&&(/SPLICE|SPL[_ ]|접합/i.test(p.name||'')||/^\d+C?[FNW]\d+$/.test(p.pm||''));}
@@ -825,12 +832,12 @@ $('op').oninput=function(){op=+this.value;mats.forEach(function(m){m.opacity=op}
 applyCfg();
 $('fov').oninput=function(){if(wide)cfg.fovw=+this.value;else cfg.fov=+this.value;fitFov();$('fv').textContent=this.value+'°';saveCfg();};
 var ori=null,scr=0;
-var oriN=0;function onOri(e){if(e.alpha==null)return;ori=e;oriN++;if(oriN===1)sensOK();}
-function sensOK(){var b=$('sens');b.textContent='센서 켜짐';b.className='';setTimeout(function(){if(cur&&!locked&&!touched)fitView(vk);},250);}
+var oriN=0;function onOri(e){if(e.alpha==null)return;ori=e;oriN++;oriT=performance.now();if(oriN===1)sensOK();if(!sensOn)sensShow(true);}
+function sensOK(){var b=$('sens');sensShow(true);setTimeout(function(){if(cur&&!locked&&!touched)fitView(vk);},250);}
 function askSens(){var p=Promise.resolve('granted');if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)p=DeviceOrientationEvent.requestPermission();
  p.then(function(r){addEventListener('deviceorientation',onOri);setTimeout(function(){if(oriN)return;$('st').textContent=(r!=='granted')?'동작 센서가 거부되었습니다. 설정 > 앱 > Safari > 고급 > 웹 사이트 데이터에서 segiai.github.io를 지운 뒤 다시 열어 허용하세요.':'센서 신호가 없습니다. 센서 켜기를 다시 누르세요.';},1500);})
  .catch(function(e){$('st').textContent='센서 켜기 실패: '+e.message+' (센서 켜기 버튼을 직접 눌러 주세요)';});}
-$('sens').onclick=function(){askSens();};
+$('sens').onclick=function(){if(sensOn){toast('센서가 정상으로 작동하고 있습니다',1800);return;}askSens();};
 function onScr(){scr=(screen.orientation&&screen.orientation.angle)||window.orientation||0;}
 var zee=new THREE.Vector3(0,0,1),eul=new THREE.Euler(),q0=new THREE.Quaternion(),q1=new THREE.Quaternion(-Math.sqrt(0.5),0,0,Math.sqrt(0.5));
 function applyOri(){if(!ori)return;var a=THREE.MathUtils.degToRad(ori.alpha),b=THREE.MathUtils.degToRad(ori.beta),g=THREE.MathUtils.degToRad(ori.gamma),o=THREE.MathUtils.degToRad(scr);
