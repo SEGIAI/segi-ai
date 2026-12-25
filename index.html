@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>세기강업 AR 검수 v5.0</title>
+<title>세기강업 AR 검수 v5.1</title>
 <style>
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 #cam,#gl{position:fixed;inset:0;width:100%;height:100%}
@@ -71,8 +71,9 @@ body.tk #ctl>*:not(.keep),body.tk #place,body.tk #fine,body.tk #roll{display:non
 #gTab{display:flex;gap:5px;width:100%;max-width:520px;position:sticky;top:0;z-index:2;background:#111;padding:6px 0}#gTab:empty{display:none}#gTab button{flex:1;min-height:46px;padding:0 2px;font-size:14.5px;line-height:1.15}#gTab small{display:block;font-size:12px;opacity:.8}.gh{font-weight:700;color:#8fc4ff;text-align:left;width:100%;padding:8px 2px 0;font-size:15px}#list .sub{margin-left:18px;width:calc(100% - 18px)}
 body:not(.adj) #ctl>#st~*{display:none}
 #eL,#eM,#eR,#eF,#adj{padding:0 4px;font-size:14px}.mr{border-left:4px solid #2f6fd0}
+#zm{position:fixed;z-index:2;right:8px;top:calc(env(safe-area-inset-top) + 122px);display:flex;flex-direction:column;gap:7px}#zm button{width:52px;min-height:50px;padding:0;background:#1b1f26d9;font-size:14px}#zI,#zO{font-size:22px!important}#gl{touch-action:none}#cam,#bg,#gl{transform-origin:0 0}#zm button.on{background:#2f6fd0}
 </style></head><body>
-<div id="start"><h1>세기강업 AR 검수 <small style="font-size:14px;color:#9cf">v5.0</small></h1>
+<div id="start"><h1>세기강업 AR 검수 <small style="font-size:14px;color:#9cf">v5.1</small></h1>
 <p>테클라에서 내보낸 IFC(.ifc / .ifcZIP)를 고르세요.<br>회사 NAS·iCloud에 있는 파일도 파일 앱에서 고를 수 있습니다.</p>
 <label class="pick">IFC 불러오기<input id="ifc" type="file"></label>
 <div class="row" style="width:100%;max-width:520px;margin:0"><label class="pick2">백업 복원<input id="bkIn" type="file"></label><button id="cfgB2" style="min-height:44px">⚙ 설정</button></div><button id="bCont" class="ok" style="display:none">검수 화면으로 돌아가기</button><div id="prog"></div>
@@ -108,10 +109,11 @@ body:not(.adj) #ctl>#st~*{display:none}
 </div>
 <video id="cam" playsinline muted autoplay></video>
 <canvas id="bg"></canvas><canvas id="gl"></canvas>
+<div id="zm"><button id="zI">＋</button><button id="zO">－</button><button id="zF">맞춤</button><button id="zW">1×</button></div>
 <div class="top">
  <button id="back">목록</button><span id="cur" style="font:600 15px inherit;padding:0 4px"></span>
  <button id="place">앞에 놓기</button>
- <button id="lock">고정</button><button id="fine">미세 1cm</button><button id="roll">눕힘 90°</button><button id="sens" class="lock">센서 켜기</button><button id="insB">검수</button><button id="fndB">찾기</button><button id="cfgB">⚙ 설정</button><span style="font-size:12px;color:#9cf;padding:0 4px">v5.0</span>
+ <button id="lock">고정</button><button id="fine">미세 1cm</button><button id="roll">눕힘 90°</button><button id="sens" class="lock">센서 켜기</button><button id="insB">검수</button><button id="fndB">찾기</button><button id="cfgB">⚙ 설정</button><span style="font-size:12px;color:#9cf;padding:0 4px">v5.1</span>
 </div>
 <div class="bot">
 <div id="ins" style="display:none">
@@ -143,7 +145,7 @@ body:not(.adj) #ctl>#st~*{display:none}
  <div id="st">앞에 놓기 → 이동·높이·회전·기울기로 맞추기 → 고정</div>
  <div class="row"><button id="mM" class="on">이동</button><button id="mH">높이</button><button id="mR">회전</button><button id="mP">길이기울</button><button id="mQ">폭기울</button></div>
  <div class="pad"><button data-n="L">◀</button><button data-n="U">▲</button><button data-n="D">▼</button><button data-n="R">▶</button></div>
- <div class="row"><label>투명 <input id="op" type="range" min="0.15" max="1" step="0.05" value="0.55"></label><label>화각 <input id="fov" type="range" min="40" max="85" step="0.5" value="65"></label><span id="fv" style="flex:0 0 46px;font-size:13px">65°</span></div>
+ <div class="row"><label>투명 <input id="op" type="range" min="0.15" max="1" step="0.05" value="0.55"></label><label>화각 <input id="fov" type="range" min="40" max="120" step="0.5" value="65"></label><span id="fv" style="flex:0 0 46px;font-size:13px">65°</span></div>
 </div></div>
 <div id="find"><div class="row"><input id="fIn" type="text" placeholder="부재 번호 (예: GP010)" autocapitalize="characters" autocomplete="off" style="flex:3"><button id="fGo" class="on">찾기</button></div>
 <div class="row" id="fNav"><button id="fPrev">◀ 이전</button><span id="fT"></span><button id="fNext">다음 ▶</button></div>
@@ -315,7 +317,7 @@ $('iShot').onclick=function(){if(!form)return;var g=R.domElement,k=Math.min(1,16
 var rc=new THREE.Raycaster(),pv=new THREE.Vector2(),downP=null,lastTap=null;
 $('gl').addEventListener('pointerdown',function(e){downP=[e.clientX,e.clientY];});
 $('gl').addEventListener('click',function(e){if(!insOn||!downP||!M.visible)return;if(Math.abs(e.clientX-downP[0])+Math.abs(e.clientY-downP[1])>10)return;
- pv.x=e.clientX/innerWidth*2-1;pv.y=-(e.clientY/innerHeight)*2+1;rc.setFromCamera(pv,C);
+ var gr=$('gl').getBoundingClientRect();pv.x=(e.clientX-gr.left)/gr.width*2-1;pv.y=-((e.clientY-gr.top)/gr.height)*2+1;rc.setFromCamera(pv,C);
  var same=lastTap&&Math.abs(e.clientX-lastTap[0])+Math.abs(e.clientY-lastTap[1])<20;lastTap=[e.clientX,e.clientY];
  var seen={},hs=[];rc.intersectObjects(inner.children.filter(function(o){return o.isMesh&&!o.userData.p.bolt&&shown(o.userData.p)})).forEach(function(x){if(!seen[x.object.id]){seen[x.object.id]=1;hs.push(x);}});
  hs.sort(function(a,b){return vol(a.object)-vol(b.object)});hitI=same&&hs.length?(hitI+1)%hs.length:0;hits=hs;pickHit();});
@@ -617,7 +619,7 @@ var capC=document.createElement('canvas'),capX=capC.getContext('2d',{willReadFre
 function keepOri(){var h={t:performance.now(),q:C.quaternion.clone()};oriH.push(h);if(oriH.length>90)oriH.shift();}
 function qAt(t){for(var i=oriH.length-1;i>0;i--)if(oriH[i-1].t<=t){var a=oriH[i-1],b=oriH[i];return a.q.clone().slerp(b.q,Math.max(0,Math.min(1,(t-a.t)/((b.t-a.t)||1))));}return oriH.length?oriH[oriH.length-1].q.clone():C.quaternion.clone();}
 // 화각은 카메라 영상의 긴 변 기준. 화면에 잘려 보이는 만큼 3D 화각을 맞춤
-function vidF(long){return long/2/Math.tan(cfg.fov*Math.PI/360);}
+function vidF(long){return long/2/Math.tan(fovN()*Math.PI/360);}
 function fitFov(){var v=$('cam'),w=v.videoWidth||1080,h=v.videoHeight||1920,W=innerWidth,H=innerHeight,s=Math.max(W/w,H/h),f=vidF(Math.max(w,h))*s;C.fov=2*Math.atan(H/2/f)*180/Math.PI;C.aspect=W/H;C.updateProjectionMatrix();}
 function put(ptr,m4){TK.mod.HEAPU8.set(new Uint8Array(new Float32Array(m4.elements).buffer),ptr);}
 function got(ptr){var b=TK.mod.HEAPU8.slice(ptr,ptr+64);return new THREE.Matrix4().fromArray(new Float32Array(b.buffer));}
@@ -638,11 +640,11 @@ function tkSay(t,c){$('tkT').textContent=t;$('tkB').className=c||'';}
 function startSeek(){if(!cur)return;if(!TK.mod){toast('잠시 뒤 다시 눌러 주세요');return;}if(!oriN&&!window.__noOri){toast('센서가 꺼져 있습니다. [센서 켜기]를 먼저 누르세요');return;}if(TK.run)stopTrack();if(locked){toRel();locked=false;}tkModel();TK.seek=true;TK.tries=0;$('algn').textContent='맞추기 멈춤';$('algn').className='lock';tkSay('모델 윤곽이 실물에 겹치게 들고 잠깐 멈추세요','');setTimeout(seekOnce,350);}
 function stopSeek(m){TK.seek=false;$('algn').textContent='윤곽 맞추기';$('algn').className='go';if(m)tkSay(m,'bad');}
 var RG=[[0.2,6],[0.1,3],[0.32,9],[0.15,5]];
-function seekOnce(){if(!TK.seek)return;var F=grab();if(!F){setTimeout(seekOnce,300);return;}C.quaternion.copy(F.q);if(!locked)applyRel();M.updateMatrixWorld(true);var z=RG[TK.tries%4],r=wideSolve(F,z[0],z[1]);TK.tries++;TK.info=r;
- if(r.ok&&r.edge>120){stopSeek();locked=true;$('lock').textContent='고정 풀기';$('lock').className='lock';beginTrack(F);if(navigator.vibrate)navigator.vibrate(40);toast(r.ok===1?'붙었습니다. 이제 걸어 다니며 보세요':'붙었습니다. 끝단이나 브래킷을 비추면 길이도 맞춰집니다');return;}
+function seekOnce(){if(!TK.seek)return;var F=grab();if(!F){setTimeout(seekOnce,300);return;}C.quaternion.copy(F.q);if(!locked)applyRel();M.updateMatrixWorld(true);var z=RG[TK.tries%4];if(wide)F.f*=[1,1,1.04,0.96,1,1.08,0.92][TK.tries%7];var r=wideSolve(F,z[0],z[1]);TK.tries++;TK.info=r;
+ if(r.ok&&r.edge>120){if(wide){cfg.fovw=Math.round(Math.atan(480/F.f)*3600/Math.PI)/10;saveCfg();fitFov();}stopSeek();locked=true;$('lock').textContent='고정 풀기';$('lock').className='lock';beginTrack(F);if(navigator.vibrate)navigator.vibrate(40);toast(r.ok===1?'붙었습니다. 이제 걸어 다니며 보세요':'붙었습니다. 끝단이나 브래킷을 비추면 길이도 맞춰집니다');return;}
  if(TK.tries>=14){stopSeek('못 맞췄습니다. 끝단·브래킷이 보이게 하고 윤곽을 더 가깝게 겹친 뒤 다시 누르세요');return;}
  tkSay('찾는 중 '+TK.tries+'번째 · 일치 '+Math.round(r.score*100)+'% · 윤곽을 더 가깝게 겹쳐 보세요','');setTimeout(seekOnce,450);}
-function stopTrack(){TK.run=false;document.body.classList.remove('tk');$('bg').style.display='none';tkSay('');}
+function stopTrack(){resetZ();TK.run=false;document.body.classList.remove('tk');$('bg').style.display='none';tkSay('');}
 function next(){var v=$('cam');if(v.requestVideoFrameCallback&&!window.__noOri)v.requestVideoFrameCallback(function(){tkFrame()});else requestAnimationFrame(tkFrame);}
 function tkFrame(){if(!TK.run)return;var F=grab();if(!F){setTimeout(next,200);return;}TK.w=F;var m=TK.mod,now=performance.now();put(TK.cp,camM(F.q));
  if(TK.miss){if(now-TK.t>700){TK.t=now;C.quaternion.copy(F.q);M.updateMatrixWorld(true);var z=RG[TK.tries++%4],a=wideSolve(F,z[0],z[1]);TK.info=a;if(a.ok&&a.edge>120){m._segi_tracker_start(TK.tr,TK.gp,F.w,F.h,F.w,F.f,TK.cp,TK.pp);setM(got(TK.pp));TK.miss=0;toast('다시 붙었습니다');}}else C.quaternion.copy(F.q);}
@@ -654,9 +656,9 @@ $('algn').onclick=function(){if(TK.seek)stopSeek('멈췄습니다');else startSe
 // 놓을 부분 고르기
 function baseSide(){var s=0,v=new THREE.Vector3();inner.updateMatrix();inner.children.forEach(function(o){if(o.isMesh&&/BASE/i.test(o.userData.p.name||'')){o.geometry.computeBoundingBox();o.geometry.boundingBox.getCenter(v).applyMatrix4(inner.matrix);s=v.x<0?-1:1;}});return s;}
 function endNames(){var b=baseSide();$('eL').textContent=b<0?'베이스 끝':b>0?'반대쪽 끝':'왼쪽 끝';$('eR').textContent=b>0?'베이스 끝':b<0?'반대쪽 끝':'오른쪽 끝';}
-function goEnd(k){if(!cur)return;if(locked){toast('고정을 먼저 풀어 주세요');return;}var c=Math.cos(rel.a)<0?-1:1;rel.r=-k*c*Math.max(0,len/2-0.7);rel.f=Math.min(rel.f,2.6);['eL','eM','eR'].forEach(function(i,j){$(i).className=j-1===k?'on':''});info();}
+function goEnd(k){if(!cur)return;if(locked){toast('고정을 먼저 풀어 주세요');return;}fitView(k);}
 $('eL').onclick=function(){goEnd(-1)};$('eM').onclick=function(){goEnd(0)};$('eR').onclick=function(){goEnd(1)};
-$('eF').onclick=function(){if(locked)return;rel.a+=Math.PI;rel.r=-rel.r;info();};
+$('eF').onclick=function(){if(locked||!cur)return;rel.a=Math.cos(rel.a)<0?0:Math.PI;fitView(vk);};
 
 // 보기 방식: 윤곽선만 / 함께
 var vMode='both',shiftP=[[0,0],[1,0],[0,1],[1,1]];
@@ -667,6 +669,46 @@ function draw3(){var L=vMode==='line',mask=[];R.autoClear=false;R.clear();
  R.render(S,C);if(L){mask.forEach(function(o){o.userData.vis=o.visible;o.visible=false;});var w=innerWidth*2,h=innerHeight*2;for(var i=1;i<4;i++){C.setViewOffset(w,h,shiftP[i][0],shiftP[i][1],w,h);R.render(S,C);}C.clearViewOffset();mask.forEach(function(o){o.visible=o.userData.vis;});}
  R.autoClear=true;}
 $('adj').onclick=function(){var o=document.body.classList.toggle('adj');this.textContent=o?'조정 ▴':'조정 ▾';this.className=o?'on':'';};
+
+// ===== 화면에 여유 있게 놓기, 두 손가락 조작, 확대, 0.5배 카메라 =====
+var ext=new THREE.Vector3(1,1,1),vk='A',touched=false,Z={s:1,x:0,y:0},wide=false,wideId='',camId='';
+function fovN(){return wide?(cfg.fovw||103):cfg.fov;}
+function elev(){var v=new THREE.Vector3(0,0,-1).applyQuaternion(C.quaternion);return Math.max(-1.05,Math.min(0.45,Math.asin(Math.max(-1,Math.min(1,v.y)))));}
+function tV(){return Math.tan(C.fov*Math.PI/360);}
+function atLook(D){var t=$('ctl').offsetHeight||170,up=Math.max(0,(t-110)/innerHeight)*tV(),e=elev()+Math.atan(up);rel.f=Math.max(0.3,D*Math.cos(e));rel.y=D*Math.sin(e)-ext.y/2;}
+// k: 'A' 전체, -1/0/1 왼쪽 끝·가운데·오른쪽 끝
+function fitView(k){if(!cur)return;vk=k;touched=false;var tv=tV(),th=tv*C.aspect,D=(ext.y*0.5)*1.25/(tv*0.6)+ext.z/2,c=Math.cos(rel.a)<0?-1:1;rel.a=c<0?Math.PI:0;
+ if(k==='A'){D=Math.max(D,(len/2)*1.5/th+ext.z/2,1.5);rel.r=-0.13*D*th;}
+ else{D=Math.max(D,Math.min(len/2,1.1)*1.05/th+ext.z/2,wide?2.4:1.5);rel.r=k===0?0:-k*c*(len/2-0.4*D*th);}
+ atLook(D);pit=0;rol=0;applyRel();M.visible=true;marks();info();}
+function marks(){['eL','eM','eR'].forEach(function(i,j){$(i).className=j-1===vk?'on':''});}
+// 지금 보고 있는 곳: 모델 길이 가운데 화면 중심에 가장 가까운 점
+function pivot(){var ca=Math.cos(rel.a),sa=Math.sin(rel.a),e=elev(),lf=Math.cos(e),ly=Math.sin(e),b=null,bd=-9;for(var i=0;i<=60;i++){var t=(i/60-0.5)*len,r=rel.r+ca*t,f=rel.f+sa*t,y=rel.y+ext.y/2,n=Math.hypot(r,f,y)||1,d=(f*lf+y*ly)/n;if(d>bd){bd=d;b=[r,f,y,n];}}return b;}
+function dolly(s){var p=pivot(),n=Math.max(0.6,Math.min(80,p[3]/s)),k=n/p[3]-1;rel.r+=p[0]*k;rel.f+=p[1]*k;rel.y+=p[2]*k;touched=true;info();}
+function turn(d){var p=pivot(),x=rel.r-p[0],z=-(rel.f-p[1]),c=Math.cos(d),s=Math.sin(d);rel.r=p[0]+x*c+z*s;rel.f=p[1]-(-x*s+z*c);rel.a+=d;touched=true;info();}
+function slide(dx,dy){var p=pivot(),e=elev(),k=(p[1]*Math.cos(e)+p[2]*Math.sin(e))*tV()/(innerHeight/2)*(fine?0.4:1);rel.r+=dx*k;rel.f+=dy*k*Math.sin(e);rel.y-=dy*k*Math.cos(e);touched=true;info();}
+function setZ(){var W=innerWidth,H=innerHeight;Z.s=Math.max(1,Math.min(6,Z.s));Z.x=Math.min(0,Math.max(W*(1-Z.s),Z.x));Z.y=Math.min(0,Math.max(H*(1-Z.s),Z.y));var t=Z.s>1?'translate('+Z.x+'px,'+Z.y+'px) scale('+Z.s+')':'';['cam','bg','gl'].forEach(function(i){$(i).style.transform=t});$('zF').textContent=Z.s>1?Z.s.toFixed(1)+'배':(locked?'확대':'맞춤');}
+function zoomAt(k,x,y){var s=Math.max(1,Math.min(6,Z.s*k));k=s/Z.s;Z.x=x-(x-Z.x)*k;Z.y=y-(y-Z.y)*k;Z.s=s;setZ();}
+function resetZ(){Z={s:1,x:0,y:0};setZ();}
+function scaleBy(k,x,y){if(!cur)return;if(locked)zoomAt(k,x==null?innerWidth/2:x,y==null?innerHeight*0.45:y);else if(!TK.seek||1)dolly(k);}
+(function(){var P={},g=$('gl'),tw=0,twOn=false;function two(){var k=Object.keys(P);if(k.length<2)return null;var a=P[k[0]],b=P[k[1]];return {d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,a:Math.atan2(b[1]-a[1],b[0]-a[0]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2};}
+ g.addEventListener('pointerdown',function(e){try{g.setPointerCapture(e.pointerId)}catch(x){}P[e.pointerId]=[e.clientX,e.clientY];tw=0;twOn=false;if(Object.keys(P).length>1)downP=null;});
+ g.addEventListener('pointermove',function(e){if(!P[e.pointerId]||!M.visible)return;var o=P[e.pointerId],dx=e.clientX-o[0],dy=e.clientY-o[1],q=two();P[e.pointerId]=[e.clientX,e.clientY];
+  if(q){var n=two(),da=n.a-q.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;scaleBy(n.d/q.d,n.x,n.y);
+   if(locked){Z.x+=n.x-q.x;Z.y+=n.y-q.y;setZ();}else{slide(n.x-q.x,n.y-q.y);tw+=da;if(!twOn&&Math.abs(tw)>0.14)twOn=true;if(twOn)turn(-da);}return;}
+  if(locked){if(Z.s>1){Z.x+=dx;Z.y+=dy;setZ();}return;}
+  if(downP&&Math.abs(e.clientX-downP[0])+Math.abs(e.clientY-downP[1])<6)return;
+  var ak=0.004*(fine?0.4:1);if(!document.body.classList.contains('adj')||mode==='M')slide(dx,dy);else if(mode==='H')slide(0,dy);else if(mode==='R')turn(-dx*ak);else if(mode==='P'){pit-=dy*ak;touched=true;}else{rol+=dx*ak;touched=true;}});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(function(v){g.addEventListener(v,function(e){delete P[e.pointerId];})});
+ ['gesturestart','gesturechange'].forEach(function(v){document.addEventListener(v,function(e){e.preventDefault()},{passive:false})});
+ [['zI',1.035],['zO',1/1.035]].forEach(function(b){var t=null;$(b[0]).addEventListener('pointerdown',function(e){e.preventDefault();scaleBy(b[1]*b[1]*b[1]);clearInterval(t);t=setInterval(function(){scaleBy(b[1])},50);});['pointerup','pointerleave','pointercancel'].forEach(function(v){$(b[0]).addEventListener(v,function(){clearInterval(t)})});});})();
+$('zF').onclick=function(){if(!cur)return;if(locked){if(Z.s>1)resetZ();else toast('두 손가락으로 벌리면 확대됩니다');}else fitView('A');};
+function camReq(){var v={width:{ideal:1920},height:{ideal:1080}};if(wide&&wideId)v.deviceId={exact:wideId};else v.facingMode={ideal:'environment'};return {audio:false,video:v};}
+$('zW').onclick=async function(){var b=this;if(b.disabled||!camOn)return;b.disabled=true;var old=wide;try{
+  if(!wide&&!wideId){var l=(await navigator.mediaDevices.enumerateDevices()).filter(function(d){return d.kind==='videoinput'&&/ultra|울트라|초광각/i.test(d.label)&&!/front|전면/i.test(d.label)});if(!l.length){toast('이 기기에서는 0.5배 카메라를 찾지 못했습니다',4000);b.disabled=false;return;}wideId=l[0].deviceId;}
+  wide=!wide;var s=$('cam').srcObject;if(s)s.getTracks().forEach(function(t){t.stop()});$('cam').srcObject=await navigator.mediaDevices.getUserMedia(camReq());$('cam').play().catch(function(){});
+ }catch(e){wide=old;toast('카메라를 바꾸지 못했습니다: '+e.message,4000);try{$('cam').srcObject=await navigator.mediaDevices.getUserMedia(camReq());}catch(x){}}
+ b.disabled=false;b.className=wide?'on':'';b.textContent=wide?'0.5×':'1×';$('fov').value=fovN();$('fv').textContent=fovN()+'°';fitFov();if(TK.run){TK.miss=1;TK.t=performance.now();}else if(!locked&&!touched)fitView(vk);};
 
 function choose(a){if(TK.run)stopTrack();if(TK.seek)stopSeek();if(locked){locked=false;$('lock').textContent='고정';$('lock').className='';}cur=a;rollN=0;hits=[];tapO=null;filt='all';setFilt('all');sel=null;form=null;buildModel();$('cur').textContent=a.label;$('start').style.display='none';$('find').style.display='none';startCam();place();endNames();render();}
 function buildModel(){
@@ -682,14 +724,14 @@ function layout(){var s=cur.box.getSize(new THREE.Vector3()),qb=new THREE.Quater
  var qr=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),rollN*Math.PI/2);
  inner.quaternion.copy(qr.multiply(qb));inner.position.set(0,0,0);inner.updateMatrix();
  var b=new THREE.Box3();inner.children.forEach(function(o){if(!o.isMesh)return;o.geometry.computeBoundingBox();if(cur.q){var pa=o.geometry.attributes.position,vv=new THREE.Vector3();for(var k=0;k<pa.count;k++)b.expandByPoint(vv.fromBufferAttribute(pa,k).applyMatrix4(inner.matrix));}else b.union(o.geometry.boundingBox.clone().applyMatrix4(inner.matrix));});
- var ct=b.getCenter(new THREE.Vector3());inner.position.set(-ct.x,-b.min.y,-ct.z);len=b.getSize(new THREE.Vector3()).x;}
+ var ct=b.getCenter(new THREE.Vector3());inner.position.set(-ct.x,-b.min.y,-ct.z);ext=b.getSize(new THREE.Vector3());len=ext.x;}
 function fwd(){var v=new THREE.Vector3(0,0,-1).applyQuaternion(C.quaternion);v.y=0;if(v.lengthSq()<1e-6)v.set(0,0,-1);return v.normalize();}
 var rel={r:0,f:3,y:-1.3,a:0};
 function heading(){var f=fwd();return Math.atan2(-f.x,-f.z);}
 function applyRel(){var f=fwd(),rt=new THREE.Vector3(-f.z,0,f.x);M.position.set(0,0,0).addScaledVector(rt,rel.r).addScaledVector(f,rel.f);M.position.y=rel.y;yaw=heading()+rel.a;rot();}
 function toRel(){var f=fwd(),rt=new THREE.Vector3(-f.z,0,f.x);rel.r=M.position.dot(rt);rel.f=M.position.dot(f);rel.y=M.position.y;rel.a=yaw-heading();}
-function place(){if(!cur)return;var d=cfg.pd/1000;rel={r:0,f:d,y:-phoneH,a:0};pit=0;rol=0;applyRel();M.visible=true;info();}
-function info(){if(!M.visible)return;var d=Math.hypot(M.position.x,M.position.z);$('st').textContent=(locked?'고정됨 · ':'')+'거리 '+(d*1000).toFixed(0)+'mm · 높이 '+((M.position.y+phoneH)*1000).toFixed(0)+'mm · 회전 '+dg(yaw)+'° · 기울기 길이 '+dg(pit)+'°/폭 '+dg(rol)+'°';}
+function place(){if(!cur)return;resetZ();rel={r:0,f:4,y:-1.3,a:0};fitView('A');}
+function info(){if(!M.visible)return;if(locked){$('st').textContent='고정됨 · 두 손가락으로 벌리면 확대';return;}var t='모델까지 '+pivot()[3].toFixed(1)+'m · 실물에서 이만큼 떨어지면 크기가 같아집니다';if(document.body.classList.contains('adj'))t+=' · 회전 '+dg(rel.a)+'° · 기울기 길이 '+dg(pit)+'°/폭 '+dg(rol)+'°';$('st').textContent=t;}
 function dg(a){return (a*180/Math.PI%360).toFixed(1)}
 function rot(){M.rotation.set(rol,yaw,pit);}
 function move(dx,dz){rel.r+=dx;rel.f+=dz;}
@@ -700,25 +742,19 @@ $('roll').onclick=function(){if(locked||!cur)return;rollN=(rollN+1)%4;layout();}
 function nudge(k){if(locked||!M.visible)return;var s=(fine?cfg.fs:cfg.cs)/1000,a=(fine?cfg.fa:cfg.ca)*Math.PI/180;
  if(mode==='M'){if(k==='L')move(-s,0);if(k==='R')move(s,0);if(k==='U')move(0,s);if(k==='D')move(0,-s);}
  if(mode==='H'){if(k==='U'||k==='R')rel.y+=s;else rel.y-=s;}
- var sg=(k==='U'||k==='R')?1:-1;if(mode==='R')rel.a-=sg*a;if(mode==='P')pit+=sg*a;if(mode==='Q')rol+=sg*a;rot();info();}
+ var sg=(k==='U'||k==='R')?1:-1;touched=true;if(mode==='R')turn(-sg*a);if(mode==='P')pit+=sg*a;if(mode==='Q')rol+=sg*a;rot();info();}
 Array.prototype.forEach.call(document.querySelectorAll('[data-n]'),function(b){var t=null;b.addEventListener('pointerdown',function(e){e.preventDefault();nudge(b.dataset.n);t=setInterval(function(){nudge(b.dataset.n)},120);});['pointerup','pointerleave','pointercancel'].forEach(function(ev){b.addEventListener(ev,function(){clearInterval(t)})});});
-$('lock').onclick=function(){if(!M.visible)return;if(TK.seek)stopSeek();if(TK.run)stopTrack();if(locked)toRel();locked=!locked;this.textContent=locked?'고정 풀기':'고정';this.className=locked?'lock':'';info();if(locked)toast('고정했습니다. 위쪽 검수를 누르세요');};
+$('lock').onclick=function(){if(!M.visible)return;if(TK.seek)stopSeek();if(TK.run)stopTrack();if(locked)toRel();locked=!locked;resetZ();this.textContent=locked?'고정 풀기':'고정';this.className=locked?'lock':'';info();if(locked)toast('고정했습니다. 위쪽 검수를 누르세요');};
 $('place').onclick=function(){if(!locked)place();};
 $('back').onclick=async function(){if(locked){if(!await ask('목록으로 갈까요?','맞춰 놓은 위치는 그대로 둡니다. 다른 조립품을 고르면 위치를 다시 맞춰야 합니다.',[['취소',0,''],['목록으로',1,'ok']]))return;}renderList();$('start').style.display='flex';$('bCont').style.display='';};
 $('bCont').onclick=function(){$('start').style.display='none'};
 $('ifc').onchange=function(){if(this.files[0])loadIFC(this.files[0]);this.value='';};
 $('op').oninput=function(){op=+this.value;mats.forEach(function(m){m.opacity=op})};
 applyCfg();
-$('fov').oninput=function(){cfg.fov=+this.value;fitFov();$('fv').textContent=this.value+'°';saveCfg();};
-var last=null;
-$('gl').addEventListener('pointerdown',function(e){last=[e.clientX,e.clientY];});
-$('gl').addEventListener('pointermove',function(e){if(!last||locked||!M.visible)return;var dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];
- var d=Math.max(1,Math.hypot(M.position.x,M.position.z)),k=0.0015*d*(fine?0.4:1),ak=0.004*(fine?0.4:1);
- if(mode==='M')move(dx*k,-dy*k);if(mode==='H')rel.y-=dy*k;if(mode==='R')rel.a-=dx*ak;if(mode==='P')pit-=dy*ak;if(mode==='Q')rol+=dx*ak;rot();info();});
-['pointerup','pointercancel'].forEach(function(ev){$('gl').addEventListener(ev,function(){last=null})});
+$('fov').oninput=function(){if(wide)cfg.fovw=+this.value;else cfg.fov=+this.value;fitFov();$('fv').textContent=this.value+'°';saveCfg();};
 var ori=null,scr=0;
 var oriN=0;function onOri(e){if(e.alpha==null)return;ori=e;oriN++;if(oriN===1)sensOK();}
-function sensOK(){var b=$('sens');b.textContent='센서 켜짐';b.className='';}
+function sensOK(){var b=$('sens');b.textContent='센서 켜짐';b.className='';setTimeout(function(){if(cur&&!locked&&!touched)fitView(vk);},250);}
 function askSens(){var p=Promise.resolve('granted');if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)p=DeviceOrientationEvent.requestPermission();
  p.then(function(r){addEventListener('deviceorientation',onOri);setTimeout(function(){if(oriN)return;$('st').textContent=(r!=='granted')?'동작 센서가 거부되었습니다. 설정 > 앱 > Safari > 고급 > 웹 사이트 데이터에서 segiai.github.io를 지운 뒤 다시 열어 허용하세요.':'센서 신호가 없습니다. 센서 켜기를 다시 누르세요.';},1500);})
  .catch(function(e){$('st').textContent='센서 켜기 실패: '+e.message+' (센서 켜기 버튼을 직접 눌러 주세요)';});}
@@ -733,11 +769,11 @@ $('cam').addEventListener('loadedmetadata',fitFov);$('cam').addEventListener('re
 function startCam(){if(camOn)return;camOn=true;
  askSens();
  Promise.resolve().then(function(){
-  return navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});})
+  return navigator.mediaDevices.getUserMedia(camReq());})
  .then(function(s){$('cam').srcObject=s;})
  .catch(function(e){camOn=false;$('st').textContent='카메라를 열 수 없습니다: '+e.message+' (사파리에서 https 주소로 열었는지 확인)';});}
 function resumeCam(){if(!camOn)return;var v=$('cam'),s=v.srcObject,t=s&&s.getVideoTracks()[0];if(!t)return;if(t.readyState==='live'&&!t.muted){v.play().catch(function(){});return;}
- s.getTracks().forEach(function(x){x.stop()});navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}}).then(function(n){v.srcObject=n;}).catch(function(){toast('카메라가 멈췄습니다. 화면을 새로 열어 주세요');});}
+ s.getTracks().forEach(function(x){x.stop()});navigator.mediaDevices.getUserMedia(camReq()).then(function(n){v.srcObject=n;}).catch(function(){toast('카메라가 멈췄습니다. 화면을 새로 열어 주세요');});}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(resumeCam,400);});
 renderSaved();
 if('serviceWorker' in navigator&&/^https:|localhost/.test(location.href))navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready}).then(function(){$('off').textContent='인터넷 없이 쓸 준비가 됐습니다';}).catch(function(){$('off').textContent='인터넷 없이 쓰기: 준비 안 됨 (sw.js 파일을 함께 올려야 합니다)';});
