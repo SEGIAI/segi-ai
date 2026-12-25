@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>세기강업 AR 검수 v5.7</title>
+<title>세기강업 AR 검수 v5.8</title>
 <style>
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 #cam,#gl{position:fixed;inset:0;width:100%;height:100%}
@@ -77,8 +77,9 @@ body:not(.adj) #ctl>#st~*{display:none}
 body.ins #zm{display:grid;grid-template-columns:52px 52px;gap:6px}body.ins #zW{display:none}
 button.sok{background:#1f7a3e!important;border-color:#2fa85a!important}
 #roll{display:none!important}body:not(.tk) #redo{display:none}body.tk #adj{display:none}body.tk #redo{background:#a86a00;border-color:#a86a00}#eE,#rollB,#redo{padding:0 4px;font-size:14px}
+.tg{position:fixed;left:0;top:0;z-index:2;display:none;pointer-events:none;font-weight:700;font-size:14px;padding:5px 9px;border-radius:9px;color:#fff;background:#d9480f;white-space:nowrap}#tgU{background:#2b6cb0}#eF{padding:0 3px;font-size:13.5px}
 </style></head><body>
-<div id="start"><h1>세기강업 AR 검수 <small style="font-size:14px;color:#9cf">v5.7</small></h1>
+<div id="start"><h1>세기강업 AR 검수 <small style="font-size:14px;color:#9cf">v5.8</small></h1>
 <p>테클라에서 내보낸 IFC(.ifc / .ifcZIP)를 고르세요.<br>회사 NAS·iCloud에 있는 파일도 파일 앱에서 고를 수 있습니다.</p>
 <label class="pick">IFC 불러오기<input id="ifc" type="file"></label>
 <div class="row" style="width:100%;max-width:520px;margin:0"><label class="pick2">백업 복원<input id="bkIn" type="file"></label><button id="cfgB2" style="min-height:44px">⚙ 설정</button></div><button id="bCont" class="ok" style="display:none">검수 화면으로 돌아가기</button><div id="prog"></div>
@@ -115,11 +116,11 @@ button.sok{background:#1f7a3e!important;border-color:#2fa85a!important}
 </div>
 <video id="cam" playsinline muted autoplay></video>
 <canvas id="bg"></canvas><canvas id="gl"></canvas>
-<div id="zm"><button id="zP">단품</button><button id="zI">＋</button><button id="zO">－</button><button id="zF">맞춤</button><button id="zW">1×</button></div>
+<div id="tgD" class="tg"></div><div id="tgU" class="tg"></div><div id="zm"><button id="zP">단품</button><button id="zI">＋</button><button id="zO">－</button><button id="zF">맞춤</button><button id="zW">1×</button></div>
 <div class="top">
  <button id="back">목록</button><span id="cur" style="font:600 15px inherit;padding:0 4px"></span>
  <button id="place">앞에 놓기</button>
- <button id="lock">고정</button><button id="fine">미세 1cm</button><button id="roll">눕힘 90°</button><button id="sens" class="lock">센서 켜기</button><button id="insB">검수</button><button id="fndB">찾기</button><button id="cfgB">⚙ 설정</button><span style="font-size:12px;color:#9cf;padding:0 4px">v5.7</span>
+ <button id="lock">고정</button><button id="fine">미세 1cm</button><button id="roll">눕힘 90°</button><button id="sens" class="lock">센서 켜기</button><button id="insB">검수</button><button id="fndB">찾기</button><button id="cfgB">⚙ 설정</button><span style="font-size:12px;color:#9cf;padding:0 4px">v5.8</span>
 </div>
 <div class="bot">
 <div id="ins" style="display:none">
@@ -667,7 +668,7 @@ function tkFrame(){if(!TK.run)return;if(fing&&TK.last&&performance.now()-TK.last
 $('algn').onclick=function(){if(TK.seek)stopSeek('멈췄습니다');else startSeek();};
 // 놓을 부분 고르기
 function baseSide(){var s=0,v=new THREE.Vector3();inner.updateMatrix();inner.children.forEach(function(o){if(o.isMesh&&o.userData.p.base){o.geometry.computeBoundingBox();o.geometry.boundingBox.getCenter(v).applyMatrix4(inner.matrix);s=v.x<0?-1:1;}});return s;}
-function endNames(){var b=baseSide();$('eL').textContent=b<0?'베이스 끝':b>0?'반대쪽 끝':'왼쪽 끝';$('eR').textContent=b>0?'베이스 끝':b<0?'반대쪽 끝':'오른쪽 끝';}
+function endNames(){var c=isCol(),b=baseSide(),f=Math.cos(rel.a)<-1e-6;$('eL').textContent=c?'하부 끝':b<0?'베이스 끝':b>0?'반대쪽 끝':f?'오른쪽 끝':'왼쪽 끝';$('eR').textContent=c?'상부 끝':b>0?'베이스 끝':b<0?'반대쪽 끝':f?'왼쪽 끝':'오른쪽 끝';$('eF').textContent=c?'하부 방향 바꿈':'앞뒤 바꿈';}
 function goEnd(k){if(!cur)return;if(locked){toast('고정을 먼저 풀어 주세요');return;}fitView(k);}
 $('eL').onclick=function(){goEnd(-1)};$('eM').onclick=function(){goEnd(0)};$('eR').onclick=function(){goEnd(1)};
 
@@ -678,7 +679,7 @@ $('vL').onclick=function(){setVm('line')};$('vB').onclick=function(){setVm('both
 function draw3(){var L=vMode==='line',mask=[];R.autoClear=false;R.clear();
  inner.children.forEach(function(o){if(o.isMesh){var s=insOn?stOf(o.userData.p):'',h=L&&!(s==='ng'||s==='hold'||o===sel);o.material.colorWrite=!h;if(h){o.material.depthWrite=true;o.material.transparent=false;}else o.material.transparent=true;o.material.polygonOffset=true;o.material.polygonOffsetFactor=1.5;o.material.polygonOffsetUnits=2;if(o.userData.p.bolt)o.visible=!L;mask.push(o);}else if(o.userData.hole)o.renderOrder=3;else{o.material.color.setHex(L?(TK.run||locked?0x39ff6a:0x00f0ff):0xffffff);o.renderOrder=2;}});
  R.render(S,C);if(L&&!fing){mask.forEach(function(o){o.userData.vis=o.visible;o.visible=false;});var w=innerWidth*2,h=innerHeight*2;for(var i=1;i<4;i++){C.setViewOffset(w,h,shiftP[i][0],shiftP[i][1],w,h);R.render(S,C);}C.clearViewOffset();mask.forEach(function(o){o.visible=o.userData.vis;});}
- R.autoClear=true;}
+ R.autoClear=true;tags();}
 $('adj').onclick=function(){var o=document.body.classList.toggle('adj');this.textContent=o?'조정 ▴':'조정 ▾';this.className=o?'on':'';};
 
 // ===== 화면에 여유 있게 놓기, 두 손가락 조작, 확대, 0.5배 카메라 =====
@@ -796,13 +797,19 @@ function freeUp(say){var was=locked||TK.run||SPC.run||TK.seek;if(TK.seek)stopSee
 // 몸통 중심이 제자리에 있도록 옮겨 줌 (a: 바꾸기 전 중심, 모델 좌표)
 function keepC(a,ya){var b=mainC(),ca=Math.cos(ya),sa=Math.sin(ya),cb=Math.cos(rel.a),sb=Math.sin(rel.a);rel.r+=ca*a.x+sa*a.z-(cb*b.x+sb*b.z);rel.f+=sa*a.x-ca*a.z-(sb*b.x-cb*b.z);rel.y+=a.y-b.y;applyRel();info();}
 $('rollB').onclick=function(){if(!cur)return;freeUp('풀었습니다. 방향을 맞춘 뒤 다시 윤곽 맞추기를 누르세요');var a=mainC();rollN=(rollN+1)%4;layout();keepC(a,rel.a);endNames();};
-$('eF').onclick=function(){if(!cur)return;freeUp('풀었습니다. 방향을 맞춘 뒤 다시 윤곽 맞추기를 누르세요');var a=mainC(),y=rel.a;rel.a+=Math.PI;keepC(a,y);endSay();};
+$('eF').onclick=function(){if(!cur)return;freeUp('풀었습니다. 방향을 맞춘 뒤 다시 윤곽 맞추기를 누르세요');var a=mainC(),y=rel.a;rel.a+=Math.PI;keepC(a,y);if(isCol()&&vk!=='E'){cfg.colR=Math.cos(rel.a)<0;saveCfg();}endNames();endSay();};
 $('redo').onclick=function(){if(!cur)return;freeUp('풀었습니다. 모델을 실물에 겹친 뒤 윤곽 맞추기를 누르세요');};
-function endSay(){if(vk!=='E')return;var b=baseSide(),near=Math.sin(rel.a)>0?-1:1;toast(b?(b===near?'가까운 쪽이 베이스 끝입니다':'가까운 쪽이 베이스 반대쪽 끝입니다'):'가까운 쪽 끝이 바뀌었습니다',2000);}
+function endSay(){var near=Math.sin(rel.a)>0?-1:1,c=isCol(),b=baseSide();if(vk==='E')toast(c?(near<0?'가까운 쪽이 하부입니다':'가까운 쪽이 상부입니다'):b?(b===near?'가까운 쪽이 베이스 끝입니다':'가까운 쪽이 베이스 반대쪽 끝입니다'):'가까운 쪽 끝이 바뀌었습니다',2000);else if(c)toast(Math.cos(rel.a)>0?'하부가 왼쪽입니다':'하부가 오른쪽입니다. 다음 기둥도 이 방향으로 나옵니다',2600);}
 // 끝에 서서 길이 방향으로 보는 자리
 function endView(){if(!cur)return;if(locked||TK.run)freeUp();vk='E';touched=false;pit=0;rol=0;rel.a=Math.sin(rel.a)<-0.5?-Math.PI/2:Math.PI/2;var tv=tV(),th=tv*C.aspect,c=mainC(),D=Math.max(1.5,ext.z*0.5*1.35/th,ext.y*0.5*1.3/(tv*0.6)),t=$('ctl').offsetHeight||170,e=elev()+Math.atan(Math.max(0,(t-110)/innerHeight)*tv);
  var s=Math.sin(rel.a);rel.r=-s*c.z;rel.f=D*Math.cos(e)+len/2;rel.y=D*Math.sin(e)-c.y;applyRel();M.visible=true;marks();info();}
 $('eE').onclick=function(){if(vk==='E'&&!locked&&!TK.run)$('eF').onclick();else{endView();toast('끝에서 길이 방향으로 봅니다. 다른 쪽 끝은 [앞뒤 바꿈]',2600);}};
+// 기둥은 모델에서 아래쪽이 하부. 눕히면 하부가 모델 길이의 앞쪽(-)으로 감
+function isCol(){if(!cur||gOf(cur)!=='C')return false;var s=cur.main.box.getSize(new THREE.Vector3());return s.y>=s.x&&s.y>=s.z;}
+var tgV=new THREE.Vector3();
+function tags(){var on=isCol()&&M.visible,mc=on?mainC():null;[['tgD',-1],['tgU',1]].forEach(function(q){var e=$(q[0]),n=q[1]<0?'하부':'상부';if(!on){e.style.display='none';return;}
+ var h=len/2,t=q[1]*h,ok=false,x,y;tgV.set(t,mc.y,mc.z).applyMatrix4(M.matrixWorld);var cz=tgV.clone().applyMatrix4(C.matrixWorldInverse).z;if(cz<-0.2){tgV.project(C);x=(tgV.x+1)/2*innerWidth;y=(1-tgV.y)/2*innerHeight;ok=true;}
+ if(!ok){e.style.display='none';return;}x=x*Z.s+Z.x;y=y*Z.s+Z.y;var W=innerWidth,L=x<34,Rr=x>W-34;x=Math.max(34,Math.min(W-34,x));y=Math.max(130,Math.min(innerHeight-190,y-34));e.textContent=(L?'◀ ':'')+n+(Rr?' ▶':'');e.style.display='block';e.style.transform='translate(-50%,-50%) translate('+Math.round(x)+'px,'+Math.round(y)+'px)';});}
 
 // ===== 제작장 상태: 현장에서 붙이는 접합철판·볼트를 빼고, 볼트 구멍 자리만 표시 =====
 var fldS=false;
@@ -840,7 +847,7 @@ var rel={r:0,f:3,y:-1.3,a:0};
 function heading(){var f=fwd();return Math.atan2(-f.x,-f.z);}
 function applyRel(){var f=fwd(),rt=new THREE.Vector3(-f.z,0,f.x);M.position.set(0,0,0).addScaledVector(rt,rel.r).addScaledVector(f,rel.f);M.position.y=rel.y;yaw=heading()+rel.a;rot();}
 function toRel(){var f=fwd(),rt=new THREE.Vector3(-f.z,0,f.x);rel.r=M.position.dot(rt);rel.f=M.position.dot(f);rel.y=M.position.y;rel.a=yaw-heading();}
-function place(){if(!cur)return;resetZ();rel={r:0,f:4,y:-1.3,a:0};fitView('A');}
+function place(){if(!cur)return;resetZ();rel={r:0,f:4,y:-1.3,a:isCol()&&cfg.colR?Math.PI:0};fitView('A');}
 function info(){if(!M.visible)return;if(locked){$('st').textContent='고정됨 · 두 손가락으로 벌리면 확대';return;}var t='모델까지 '+pivot()[3].toFixed(1)+'m · 실물에서 이만큼 떨어지면 크기가 같아집니다';if(document.body.classList.contains('adj'))t+=' · 회전 '+dg(rel.a)+'° · 기울기 길이 '+dg(pit)+'°/폭 '+dg(rol)+'°';$('st').textContent=t;}
 function dg(a){return (a*180/Math.PI%360).toFixed(1)}
 function rot(){M.rotation.set(rol,yaw,pit);}
