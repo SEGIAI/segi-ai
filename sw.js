@@ -1,5 +1,5 @@
-// 세기강업 AR 검수 v5.2 — 인터넷 없이 열기 위한 파일 (index.html과 같은 곳에 올리세요)
-var N='segi-ar-v5.2',J='https://cdn.jsdelivr.net/npm/',P=J+'pdfjs-dist@3.11.174/';
+// 세기강업 AR 검수 v5.3 — 인터넷 없이 열기 위한 파일 (index.html과 같은 곳에 올리세요)
+var N='segi-ar-v5.3',J='https://cdn.jsdelivr.net/npm/',P=J+'pdfjs-dist@3.11.174/';
 var F=['./','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',J+'fflate@0.8.2/umd/index.js',J+'web-ifc@0.0.66/web-ifc-api-iife.js',J+'web-ifc@0.0.66/web-ifc.wasm',P+'build/pdf.min.js',P+'build/pdf.worker.min.js']
  .concat(['UniKS-UTF16-H','UniKS-UTF16-V','UniKS-UCS2-H','UniKS-UCS2-V','KSCms-UHC-H','KSCms-UHC-V','KSCms-UHC-HW-H','KSC-EUC-H','KSC-H','KSCpc-EUC-H','Adobe-Korea1-UCS2'].map(function(x){return P+'cmaps/'+x+'.bcmap'}))
  .concat(['LiberationSans-Regular.ttf','LiberationSans-Bold.ttf','FoxitFixed.pfb','FoxitSerif.pfb','FoxitSymbol.pfb','FoxitDingbats.pfb'].map(function(x){return P+'standard_fonts/'+x}));
