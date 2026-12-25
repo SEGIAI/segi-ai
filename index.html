@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>세기강업 AR 검수 v5.9</title>
+<title>세기강업 AR 검수 v5.9.1</title>
 <style>
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 #cam,#gl{position:fixed;inset:0;width:100%;height:100%}
@@ -82,7 +82,7 @@ button.sok{background:#1f7a3e!important;border-color:#2fa85a!important}
 .hd1{display:none;position:fixed;left:0;top:0;width:64px;height:64px;z-index:3;touch-action:none}.hd1:before{content:'';position:absolute;left:15px;top:15px;width:28px;height:28px;border-radius:50%;border:3px solid #ff7a1a;background:#ff7a1a33;box-shadow:0 0 0 2px #0008}.hd1:after{content:'①';position:absolute;left:44px;top:-4px;font-weight:700;font-size:19px;color:#ff7a1a;text-shadow:0 0 4px #000,0 0 4px #000}#h2:before{border-color:#4da3ff;background:#4da3ff33}#h2:after{content:'②';color:#7dbdff}#h3:before{border-color:#37d67a;background:#37d67a33}#h3:after{content:'③';color:#5fe695}
 #epL{display:none;position:fixed;left:0;top:0;height:4px;background:#ff7a1a;z-index:2;transform-origin:0 2px;pointer-events:none;border-radius:2px;opacity:.85}#lp{display:none;position:fixed;top:calc(env(safe-area-inset-top) + 12px);z-index:5;width:130px;height:130px;border-radius:50%;border:3px solid #fff;pointer-events:none}
 </style></head><body>
-<div id="start"><h1>세기강업 AR 검수 <small style="font-size:14px;color:#9cf">v5.9</small></h1>
+<div id="start"><h1>세기강업 AR 검수 <small style="font-size:14px;color:#9cf">v5.9.1</small></h1>
 <p>테클라에서 내보낸 IFC(.ifc / .ifcZIP)를 고르세요.<br>회사 NAS·iCloud에 있는 파일도 파일 앱에서 고를 수 있습니다.</p>
 <label class="pick">IFC 불러오기<input id="ifc" type="file"></label>
 <div class="row" style="width:100%;max-width:520px;margin:0"><label class="pick2">백업 복원<input id="bkIn" type="file"></label><button id="cfgB2" style="min-height:44px">⚙ 설정</button></div><button id="bCont" class="ok" style="display:none">검수 화면으로 돌아가기</button><div id="prog"></div>
@@ -123,7 +123,7 @@ button.sok{background:#1f7a3e!important;border-color:#2fa85a!important}
 <div class="top">
  <button id="back">목록</button><span id="cur" style="font:600 15px inherit;padding:0 4px"></span>
  <button id="place">앞에 놓기</button>
- <button id="lock">고정</button><button id="fine">미세 1cm</button><button id="roll">눕힘 90°</button><button id="sens" class="lock">센서 켜기</button><button id="insB">검수</button><button id="fndB">찾기</button><button id="cfgB">⚙ 설정</button><span style="font-size:12px;color:#9cf;padding:0 4px">v5.9</span>
+ <button id="lock">고정</button><button id="fine">미세 1cm</button><button id="roll">눕힘 90°</button><button id="sens" class="lock">센서 켜기</button><button id="insB">검수</button><button id="fndB">찾기</button><button id="cfgB">⚙ 설정</button><span style="font-size:12px;color:#9cf;padding:0 4px">v5.9.1</span>
 </div>
 <div class="bot">
 <div id="ins" style="display:none">
@@ -819,7 +819,7 @@ function tags(){var on=isCol()&&M.visible&&!EP.on,mc=on?mainC():null;[['tgD',-1]
 var EP={on:false,q:new THREE.Quaternion(),F:null,end:1,cor:0,b:null,drag:null,vm:'both',n:0};
 function frz(){return locked||EP.on;}
 function mainBox(){var m=inner.children.filter(function(o){return o.isMesh&&o.userData.p===cur.main})[0],b=new THREE.Box3(),v=new THREE.Vector3(),a=m.geometry.attributes.position;inner.updateMatrix();for(var i=0;i<a.count;i++)b.expandByPoint(v.fromBufferAttribute(a,i).applyMatrix4(inner.matrix));return b;}
-function epP(k){var b=EP.b,L=Math.min(1,(b.max.x-b.min.x)/2),x=EP.end<0?b.min.x:b.max.x,y=EP.cor&1?b.min.y:b.max.y,z=EP.cor&2?b.min.z:b.max.z;if(k===2)x-=EP.end*L;if(k===3){if(EP.w3==='y')y=b.min.y+b.max.y-y;else z=b.min.z+b.max.z-z;}return new THREE.Vector3(x,y,z);}
+function epP(k){var b=EP.b,L=Math.min(EP.L||1,(b.max.x-b.min.x)/2),x=EP.end<0?b.min.x:b.max.x,y=EP.cor&1?b.min.y:b.max.y,z=EP.cor&2?b.min.z:b.max.z;if(k===2)x-=EP.end*L;if(k===3){if(EP.w3==='y')y=b.min.y+b.max.y-y;else z=b.min.z+b.max.z-z;}return new THREE.Vector3(x,y,z);}
 function epW(k){return epP(k).applyMatrix4(M.matrixWorld);}
 function epS(w){var v=w.clone().applyMatrix4(C.matrixWorldInverse);if(v.z>-0.05)return null;v.copy(w).project(C);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight];}
 function epRay(x,y){return new THREE.Vector3((x/innerWidth*2-1)*tV()*C.aspect,(1-y/innerHeight*2)*tV(),-1).applyQuaternion(C.quaternion);} // 깊이 1인 방향
@@ -858,7 +858,9 @@ $('epO').onclick=function(){var m=TK.mod,F=EP.F,hand=M.position.clone(),hy=yaw,a
   if(k===2){var s1=epS(d.P);if(!s1||Math.hypot(d.t[0]-s1[0],d.t[1]-s1[1])<12)return;var n=new THREE.Vector3().crossVectors(d.P,epRay(d.t[0],d.t[1])).normalize();if(Math.hypot(n.x,n.z)<0.03)return;var a=Math.atan2(n.x,n.z),best=null,bd=1e9;[a,a+Math.PI].forEach(function(y){yaw=y;epPut(d.P);var s=epS(epW(2));if(!s)return;var c=-((s[0]-s1[0])*(d.t[0]-s1[0])+(s[1]-s1[1])*(d.t[1]-s1[1]));if(c<bd){bd=c;best=y;}});if(best!=null){yaw=best;epPut(d.P);}}
   if(k===3){var r=d.P.clone().multiplyScalar(1/d.z),c=function(l){epPut(r.clone().multiplyScalar(Math.exp(l)));var s=epS(epW(3));return s?Math.hypot(s[0]-d.t[0],s[1]-d.t[1]):1e6;},L0=Math.log(d.z),bl=L0,bv=1e9;for(var i=-24;i<=24;i++){var l=L0+i*0.06,v=c(l);if(v<bv){bv=v;bl=l;}}var lo=bl-0.06,hi=bl+0.06;for(i=0;i<16;i++){var p=lo+(hi-lo)/3,q=hi-(hi-lo)/3;if(c(p)<c(q))hi=q;else lo=p;}epPut(r.multiplyScalar(Math.exp((lo+hi)/2)));}});
  ['pointerup','pointercancel'].forEach(function(v){h.addEventListener(v,function(){if(!EP.drag)return;EP.drag=null;$('lp').style.display='none';if(k<3)epSay(k+1);else $('epT').innerHTML='선이 실물과 겹치면 <b>맞추기 완료</b>를 누르세요. 점은 다시 끌 수 있습니다';});});});
-function epDraw(){var S=[0,1,2,3].map(function(k){return k?epS(epW(k)):null}),d=EP.drag,f=function(p){return [p[0]*Z.s+Z.x,p[1]*Z.s+Z.y]};
+// ② 점은 끝에서 1m 지점. 화면 밖이면 같은 선 위에서 화면 안으로 당겨 놓음
+function epFitL(){if(EP.drag)return;for(EP.L=1;EP.L>0.12;EP.L-=0.04){var s=epS(epW(2));if(s&&s[0]>34&&s[0]<innerWidth-74&&s[1]>44&&s[1]<innerHeight*0.7)return;}EP.L=1;}
+function epDraw(){epFitL();var S=[0,1,2,3].map(function(k){return k?epS(epW(k)):null}),d=EP.drag,f=function(p){return [p[0]*Z.s+Z.x,p[1]*Z.s+Z.y]};
  [1,2,3].forEach(function(k){var h=$('h'+k),s=S[k];if(d&&d.k===k)s=k===1?s:d.t;if(!s){h.style.display='none';return;}s=f(s);h.style.display='block';h.style.transform='translate('+(s[0]-32)+'px,'+(s[1]-32)+'px)';});
  var L=$('epL');if(S[1]&&S[2]){var a=f(S[1]),b=f(S[2]),l=Math.hypot(b[0]-a[0],b[1]-a[1]);L.style.display='block';L.style.width=l+'px';L.style.transform='translate('+a[0]+'px,'+(a[1]-2)+'px) rotate('+Math.atan2(b[1]-a[1],b[0]-a[0])+'rad)';}else L.style.display='none';
  // 손가락에 가리는 곳을 크게 보여 주는 돋보기
