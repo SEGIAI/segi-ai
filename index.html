@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>세기강업 AR 검수 v5.9.1</title>
+<title>세기강업 AR 검수 v5.9.2</title>
 <style>
 html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo",sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
 #cam,#gl{position:fixed;inset:0;width:100%;height:100%}
@@ -82,7 +82,7 @@ button.sok{background:#1f7a3e!important;border-color:#2fa85a!important}
 .hd1{display:none;position:fixed;left:0;top:0;width:64px;height:64px;z-index:3;touch-action:none}.hd1:before{content:'';position:absolute;left:15px;top:15px;width:28px;height:28px;border-radius:50%;border:3px solid #ff7a1a;background:#ff7a1a33;box-shadow:0 0 0 2px #0008}.hd1:after{content:'①';position:absolute;left:44px;top:-4px;font-weight:700;font-size:19px;color:#ff7a1a;text-shadow:0 0 4px #000,0 0 4px #000}#h2:before{border-color:#4da3ff;background:#4da3ff33}#h2:after{content:'②';color:#7dbdff}#h3:before{border-color:#37d67a;background:#37d67a33}#h3:after{content:'③';color:#5fe695}
 #epL{display:none;position:fixed;left:0;top:0;height:4px;background:#ff7a1a;z-index:2;transform-origin:0 2px;pointer-events:none;border-radius:2px;opacity:.85}#lp{display:none;position:fixed;top:calc(env(safe-area-inset-top) + 12px);z-index:5;width:130px;height:130px;border-radius:50%;border:3px solid #fff;pointer-events:none}
 </style></head><body>
-<div id="start"><h1>세기강업 AR 검수 <small style="font-size:14px;color:#9cf">v5.9.1</small></h1>
+<div id="start"><h1>세기강업 AR 검수 <small style="font-size:14px;color:#9cf">v5.9.2</small></h1>
 <p>테클라에서 내보낸 IFC(.ifc / .ifcZIP)를 고르세요.<br>회사 NAS·iCloud에 있는 파일도 파일 앱에서 고를 수 있습니다.</p>
 <label class="pick">IFC 불러오기<input id="ifc" type="file"></label>
 <div class="row" style="width:100%;max-width:520px;margin:0"><label class="pick2">백업 복원<input id="bkIn" type="file"></label><button id="cfgB2" style="min-height:44px">⚙ 설정</button></div><button id="bCont" class="ok" style="display:none">검수 화면으로 돌아가기</button><div id="prog"></div>
@@ -123,7 +123,7 @@ button.sok{background:#1f7a3e!important;border-color:#2fa85a!important}
 <div class="top">
  <button id="back">목록</button><span id="cur" style="font:600 15px inherit;padding:0 4px"></span>
  <button id="place">앞에 놓기</button>
- <button id="lock">고정</button><button id="fine">미세 1cm</button><button id="roll">눕힘 90°</button><button id="sens" class="lock">센서 켜기</button><button id="insB">검수</button><button id="fndB">찾기</button><button id="cfgB">⚙ 설정</button><span style="font-size:12px;color:#9cf;padding:0 4px">v5.9.1</span>
+ <button id="lock">고정</button><button id="fine">미세 1cm</button><button id="roll">눕힘 90°</button><button id="sens" class="lock">센서 켜기</button><button id="insB">검수</button><button id="fndB">찾기</button><button id="cfgB">⚙ 설정</button><span style="font-size:12px;color:#9cf;padding:0 4px">v5.9.2</span>
 </div>
 <div class="bot">
 <div id="ins" style="display:none">
@@ -778,6 +778,8 @@ var sensOn=false,oriT=0;
 function sensShow(on){var was=sensOn;sensOn=on;var b=$('sens');b.textContent=on?'센서 켜짐':oriN?'센서 끊김':'센서 켜기';b.className=on?'sok':'lock';if(was&&!on)toast('센서가 끊겼습니다. 빨간 [센서 끊김]을 눌러 다시 켜 주세요',4000);}
 setInterval(function(){if(!document.hidden&&sensOn&&performance.now()-oriT>2500)sensShow(false);},700);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)oriT=performance.now();});
+// 아이패드 카메라는 아이폰보다 화각이 좁음. 이 기기에서 처음 열 때 한 번만 적용
+setTimeout(function(){var pad=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(pad&&!cfg.ipad){cfg.fov=62;cfg.ipad=1;saveCfg();$('fov').value=62;$('fv').textContent='62°';fitFov();}},0);
 
 // ===== 공간 고정: 고정한 뒤 걸어가면 모델이 제자리에 남음 (바닥·주변 무늬로 걸은 위치 계산) =====
 var SPC={run:false,h:0,p:new THREE.Vector3(),q:new THREE.Quaternion(),m0:new THREE.Vector3(),far:0,n:0,ok:true,try:0};
